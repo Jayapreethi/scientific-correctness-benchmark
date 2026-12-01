@@ -74,3 +74,15 @@ def test_every_injected_variant_is_caught_by_heldout_scoring(validation):
     inj = [r for r in validation if r["label"]["class"] == "injected"]
     assert len(inj) == 12
     assert all(not r["ho"] for r in inj), [r["label"]["key"] for r in inj if r["ho"]]
+
+
+def test_oracle_and_reference_preserve_neumann_cosine_mode():
+    L, nx, D, T = 60.0, 240, 1.0, 10.0
+    x = np.linspace(0.0, L, nx + 1)
+    u0 = 0.5 + 0.2 * np.cos(np.pi * x / L)
+    _, _, O = R.solve(D, 0.0, L, nx, T, u0=u0)
+    exact = 0.5 + 0.2 * np.cos(np.pi * x / L) * np.exp(-D * (np.pi / L) ** 2 * T)
+    assert abs(O[-1].mean() - exact.mean()) < 5e-3
+    assert abs((O[-1][1] - O[-1][0]) - (exact[1] - exact[0])) < 5e-3
+    oracle = oracle_solve(D, 0.0, L, nx, np.array([0.0, T]), u0=u0)
+    assert np.max(np.abs(oracle[-1] - exact)) < 1e-9
