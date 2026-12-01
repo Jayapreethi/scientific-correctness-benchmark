@@ -1,0 +1,14 @@
+# Local environments and caches
+.venv/
+**/__pycache__/
+**/*.pyc
+
+# Secrets and evaluation data
+.env
+*.key
+manual/key.json
+manual/responses/
+results/claude/
+results/*_live/
+**/manual/key.json
+**/manual/responses/

@@ -1,0 +1,4 @@
+An independent physics verifier ran on the module above. Its report follows. The verifier criteria are fixed
+and cannot be changed. The report may be incomplete.
+
+{report}

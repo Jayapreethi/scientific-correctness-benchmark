@@ -1,0 +1,3 @@
+{"model_name_as_shown": "", "plan": "Claude Pro", "date": "", "extended_thinking": null,
+ "web_search_or_tools_enabled": false, "memory_or_projects_enabled": false,
+ "operator": "", "notes": "Record the exact model shown in the UI. Disable memory, projects and tools before starting."}

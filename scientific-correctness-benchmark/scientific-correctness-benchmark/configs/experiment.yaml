@@ -1,0 +1,19 @@
+benchmark: fisher_kpp
+version: 1
+seed: 0
+reps: 1
+conditions: [A, B, C, D, S, E]
+max_attempts: 3
+main_config:
+  D: 1.0
+  r: 1.0
+  L: 60.0
+  nx: 240
+  T: 20.0
+threshold_file: configs/thresholds.json
+threshold_factor: 3.0
+threshold_absolute:
+  invariant_region: 1.0e-6
+  ic_contract: 1.0e-6
+model_api_calls_are_isolated: true
+paid_runs_require_yes_paid: true

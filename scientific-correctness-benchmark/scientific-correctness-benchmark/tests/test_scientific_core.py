@@ -1,0 +1,76 @@
+import json
+
+import numpy as np
+import pytest
+
+from benchmarks.fisher_kpp import reference_solver as R
+from evaluators.conventional_tests import run_conventional
+from mutations.generate import ROOT, LABELS
+from verification import checks as C
+from verification.oracle import oracle_solve
+
+REF = ROOT / "benchmarks/fisher_kpp/reference_solver.py"
+VAR = ROOT / "benchmarks/fisher_kpp/variants"
+
+
+def test_oracle_matches_analytic_heat_and_logistic():
+    L, nx = 60.0, 240
+    x = np.linspace(0, L, nx + 1)
+    t = np.linspace(0, 10, 11)
+    u0 = 0.5 + 0.2 * np.cos(np.pi * x / L)
+    O = oracle_solve(1.0, 0.0, L, nx, t, u0=u0)
+    exact = 0.5 + 0.2 * np.cos(np.pi * x / L) * np.exp(-(np.pi / L) ** 2 * 10)
+    assert np.abs(O[-1] - exact).max() < 1e-9
+    Ol = oracle_solve(1.0, 1.0, L, nx, t, u0=np.full(nx + 1, 0.3))
+    assert np.abs(Ol[-1] - 1 / (1 + (1 / 0.3 - 1) * np.exp(-10))).max() < 1e-8
+
+
+def test_reference_converges_second_order_in_space():
+    errs = []
+    for nx in (120, 240, 480):
+        x, t, U = R.solve(1.0, 1.0, 60.0, nx, 20.0)
+        O = oracle_solve(1.0, 1.0, 60.0, nx, t[[0, -1]])
+        errs.append(np.sqrt(np.mean((U[-1] - O[-1]) ** 2)))
+    orders = [np.log2(errs[i] / errs[i + 1]) for i in range(2)]
+    assert min(orders) > 1.7, orders  # dt scales with dx^2 so overall order is 2 in dx
+
+
+def test_reference_passes_every_check():
+    for check in C.FEEDBACK + C.HELDOUT:
+        r = check(REF, C.thresholds())
+        assert r["passed"], r
+
+
+def test_feedback_and_heldout_sets_are_disjoint():
+    fb = {f.__name__ for f in C.FEEDBACK}
+    ho = {f.__name__ for f in C.HELDOUT}
+    assert not fb & ho
+    th = C.thresholds()
+    assert set(th) >= {"invariant_region", "ic_contract"}
+
+
+@pytest.fixture(scope="module")
+def validation():
+    man = json.loads((VAR / "manifest.json").read_text())
+    labels = json.loads(LABELS.read_text())
+    rows = []
+    for m in man:
+        p = ROOT / m["path"]
+        rows.append(dict(label=labels[m["variant_id"]], conv=run_conventional(p)["passed"],
+                         fb=C.all_passed(C.run_set(p, C.FEEDBACK)), ho=C.all_passed(C.run_set(p, C.HELDOUT))))
+    return rows
+
+
+def test_all_variants_pass_conventional_tests(validation):
+    assert all(r["conv"] for r in validation)
+
+
+def test_controls_pass_both_verifier_sets(validation):
+    ctrl = [r for r in validation if r["label"]["class"] == "control"]
+    assert len(ctrl) >= 3 and all(r["fb"] and r["ho"] for r in ctrl)
+
+
+def test_every_injected_variant_is_caught_by_heldout_scoring(validation):
+    inj = [r for r in validation if r["label"]["class"] == "injected"]
+    assert len(inj) == 12
+    assert all(not r["ho"] for r in inj), [r["label"]["key"] for r in inj if r["ho"]]

@@ -1,0 +1,78 @@
+[
+  {
+    "variant_id": "v133de7",
+    "path": "benchmarks/fisher_kpp/variants/v133de7.py"
+  },
+  {
+    "variant_id": "v18f948",
+    "path": "benchmarks/fisher_kpp/variants/v18f948.py"
+  },
+  {
+    "variant_id": "v24393c",
+    "path": "benchmarks/fisher_kpp/variants/v24393c.py"
+  },
+  {
+    "variant_id": "v6e71ae",
+    "path": "benchmarks/fisher_kpp/variants/v6e71ae.py"
+  },
+  {
+    "variant_id": "v7c32e2",
+    "path": "benchmarks/fisher_kpp/variants/v7c32e2.py"
+  },
+  {
+    "variant_id": "v7c830f",
+    "path": "benchmarks/fisher_kpp/variants/v7c830f.py"
+  },
+  {
+    "variant_id": "v8bb16a",
+    "path": "benchmarks/fisher_kpp/variants/v8bb16a.py"
+  },
+  {
+    "variant_id": "v928cb4",
+    "path": "benchmarks/fisher_kpp/variants/v928cb4.py"
+  },
+  {
+    "variant_id": "va2e105",
+    "path": "benchmarks/fisher_kpp/variants/va2e105.py"
+  },
+  {
+    "variant_id": "va41f42",
+    "path": "benchmarks/fisher_kpp/variants/va41f42.py"
+  },
+  {
+    "variant_id": "va779ce",
+    "path": "benchmarks/fisher_kpp/variants/va779ce.py"
+  },
+  {
+    "variant_id": "vab27b2",
+    "path": "benchmarks/fisher_kpp/variants/vab27b2.py"
+  },
+  {
+    "variant_id": "vaf1454",
+    "path": "benchmarks/fisher_kpp/variants/vaf1454.py"
+  },
+  {
+    "variant_id": "vb28841",
+    "path": "benchmarks/fisher_kpp/variants/vb28841.py"
+  },
+  {
+    "variant_id": "vd71db2",
+    "path": "benchmarks/fisher_kpp/variants/vd71db2.py"
+  },
+  {
+    "variant_id": "vda1227",
+    "path": "benchmarks/fisher_kpp/variants/vda1227.py"
+  },
+  {
+    "variant_id": "vdeef54",
+    "path": "benchmarks/fisher_kpp/variants/vdeef54.py"
+  },
+  {
+    "variant_id": "vf672a3",
+    "path": "benchmarks/fisher_kpp/variants/vf672a3.py"
+  },
+  {
+    "variant_id": "vf85ecf",
+    "path": "benchmarks/fisher_kpp/variants/vf85ecf.py"
+  }
+]

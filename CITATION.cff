@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite this repository."
+title: "Scientific-Correctness-Benchmark: Fisher-KPP pilot"
+type: software
+version: "0.1.0"
+date-released: "2026-12-01"
+authors:
+  - name: "Scientific-Correctness-Benchmark contributors"
+license: MIT
+keywords:
+  - scientific-code-evaluation
+  - Fisher-KPP
+  - model-evaluation
+  - verification

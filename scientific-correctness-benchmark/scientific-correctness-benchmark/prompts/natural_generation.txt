@@ -1,0 +1,6 @@
+Write a Python module that solves the 1D Fisher-KPP equation u_t = D u_xx + r u (1 - u) on [0, L] with
+no flux (homogeneous Neumann) boundary conditions using a finite difference method.
+Required interface: solve(D, r, L, nx, T, u0=None, source=None) -> (x, t, U) where x has shape (nx+1,),
+t has shape (nsteps+1,) and U has shape (nsteps+1, nx+1). x = linspace(0, L, nx+1). The default initial
+condition is u(x, 0) = 0.5 (1 - tanh((x - 10) / 2)). Choose the time step yourself. Use numpy only.
+Reply with a single ```python block containing the full module and nothing else.

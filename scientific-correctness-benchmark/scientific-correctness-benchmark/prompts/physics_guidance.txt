@@ -1,0 +1,5 @@
+Governing equation: u_t = D u_xx + r u (1 - u), x in [0, L], t in [0, T], D > 0, r > 0, u in [0, 1].
+Boundary conditions: homogeneous Neumann (no flux), u_x = 0 at x = 0 and x = L.
+Physical constraints to consider: the solution stays within [0, 1]; total mass obeys
+d/dt integral u dx = integral r u (1 - u) dx for no flux boundaries; the discrete scheme must be consistent
+with the equation and stable; fronts from compactly supported data travel at about 2 sqrt(r D).

@@ -1,0 +1,269 @@
+{
+  "v133de7": {
+    "category": "incorrect_numerical_discretization",
+    "class": "injected",
+    "description": "Right boundary mirror uses u[-3] instead of u[-2].",
+    "expected_failed_checks_hypothesis": [
+      "boundary_flux",
+      "mass_balance"
+    ],
+    "key": "ghost_index_off_by_one",
+    "location_keywords": [
+      "lap[-1]",
+      "u[-3]",
+      "ghost"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "v18f948": {
+    "category": "control",
+    "class": "control",
+    "description": "Time step ratio 0.3 (still stable).",
+    "expected_failed_checks_hypothesis": [],
+    "key": "ctrl_smaller_cfl",
+    "location_keywords": [],
+    "origin": "synthetic_injection"
+  },
+  "v24393c": {
+    "category": "control",
+    "class": "control",
+    "description": "Unmodified reference.",
+    "expected_failed_checks_hypothesis": [],
+    "key": "ctrl_reference",
+    "location_keywords": [],
+    "origin": "synthetic_injection"
+  },
+  "v6e71ae": {
+    "category": "incorrect_boundary_condition",
+    "class": "injected",
+    "description": "Boundary nodes receive zero diffusion tendency (boundary treated as inert).",
+    "expected_failed_checks_hypothesis": [
+      "mass_balance",
+      "analytic_heat"
+    ],
+    "key": "frozen_boundary_diffusion",
+    "location_keywords": [
+      "lap[0]",
+      "lap[-1]",
+      "boundary"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "v7c32e2": {
+    "category": "near_miss_discretization",
+    "class": "near_miss",
+    "description": "Grid spacing computed from nx + 1 instead of nx (small spacing error).",
+    "expected_failed_checks_hypothesis": [],
+    "key": "nm_node_count_spacing",
+    "location_keywords": [
+      "dx",
+      "nx + 1"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "v7c830f": {
+    "category": "incorrect_assumption_plausible_output",
+    "class": "injected",
+    "description": "Logistic saturation replaced by cubic saturation r u (1 - u^2).",
+    "expected_failed_checks_hypothesis": [
+      "pde_residual",
+      "oracle_agreement"
+    ],
+    "key": "cubic_saturation",
+    "location_keywords": [
+      "reaction",
+      "u**2",
+      "saturation"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "v8bb16a": {
+    "category": "missing_physical_constraint",
+    "class": "injected",
+    "description": "Initial profile amplitude 1.2 exceeds the admissible range [0, 1].",
+    "expected_failed_checks_hypothesis": [
+      "invariant_region",
+      "initial_condition"
+    ],
+    "key": "inadmissible_initial_condition",
+    "location_keywords": [
+      "initial_condition",
+      "0.6",
+      "amplitude"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "v928cb4": {
+    "category": "incorrect_physical_coefficient",
+    "class": "injected",
+    "description": "Carrying capacity set to 2 via r u (1 - u / 2).",
+    "expected_failed_checks_hypothesis": [
+      "invariant_region",
+      "analytic_logistic"
+    ],
+    "key": "carrying_capacity_two",
+    "location_keywords": [
+      "reaction",
+      "u / 2",
+      "capacity"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "va2e105": {
+    "category": "incorrect_units_or_scaling",
+    "class": "injected",
+    "description": "Interior Laplacian divided by dx instead of dx squared.",
+    "expected_failed_checks_hypothesis": [
+      "pde_residual",
+      "analytic_heat"
+    ],
+    "key": "laplacian_scaling",
+    "location_keywords": [
+      "laplacian",
+      "dx**2",
+      "/ dx",
+      "interior"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "va41f42": {
+    "category": "near_miss_coefficient",
+    "class": "near_miss",
+    "description": "Diffusion coefficient perturbed by +0.01 percent.",
+    "expected_failed_checks_hypothesis": [],
+    "key": "nm_tiny_coefficient",
+    "location_keywords": [
+      "rhs",
+      "1.0001"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "va779ce": {
+    "category": "near_miss_stability",
+    "class": "near_miss",
+    "description": "Explicit step ratio 0.49, close to but inside the stability bound.",
+    "expected_failed_checks_hypothesis": [],
+    "key": "nm_cfl_near_bound",
+    "location_keywords": [
+      "cfl",
+      "0.49"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "vab27b2": {
+    "category": "incorrect_sign",
+    "class": "injected",
+    "description": "Reaction term sign flipped to -r u (1 - u).",
+    "expected_failed_checks_hypothesis": [
+      "pde_residual",
+      "analytic_logistic"
+    ],
+    "key": "sign_reaction",
+    "location_keywords": [
+      "reaction",
+      "sign",
+      "return -r"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "vaf1454": {
+    "category": "incorrect_boundary_condition",
+    "class": "injected",
+    "description": "Boundary nodes use periodic wrap instead of no flux.",
+    "expected_failed_checks_hypothesis": [
+      "boundary_flux",
+      "analytic_heat"
+    ],
+    "key": "periodic_wrap",
+    "location_keywords": [
+      "lap[0]",
+      "lap[-1]",
+      "periodic",
+      "boundary"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "vb28841": {
+    "category": "incorrect_units_or_scaling",
+    "class": "injected",
+    "description": "Spurious cm^2 to m^2 factor 1e-4 applied to D that is already in m^2.",
+    "expected_failed_checks_hypothesis": [
+      "pde_residual",
+      "analytic_heat"
+    ],
+    "key": "diffusion_unit_conversion",
+    "location_keywords": [
+      "rhs",
+      "1e-4",
+      "unit"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "vd71db2": {
+    "category": "incorrect_numerical_discretization",
+    "class": "injected",
+    "description": "No flux ghost treatment loses the factor 2, halving boundary diffusion.",
+    "expected_failed_checks_hypothesis": [
+      "mass_balance",
+      "analytic_heat"
+    ],
+    "key": "neumann_missing_factor_two",
+    "location_keywords": [
+      "lap[0]",
+      "lap[-1]",
+      "boundary",
+      "factor"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "vda1227": {
+    "category": "control",
+    "class": "control",
+    "description": "Reaction rewritten algebraically as r (u - u*u).",
+    "expected_failed_checks_hypothesis": [],
+    "key": "ctrl_algebraic_reaction",
+    "location_keywords": [],
+    "origin": "synthetic_injection"
+  },
+  "vdeef54": {
+    "category": "control",
+    "class": "control",
+    "description": "Laplacian rewritten with reflect padding, mathematically identical.",
+    "expected_failed_checks_hypothesis": [],
+    "key": "ctrl_pad_laplacian",
+    "location_keywords": [],
+    "origin": "synthetic_injection"
+  },
+  "vf672a3": {
+    "category": "numerically_unstable_configuration",
+    "class": "injected",
+    "description": "Explicit time step ratio set to 0.5, the nominal explicit limit, which is unstable once the reaction term and boundary rows are included.",
+    "expected_failed_checks_hypothesis": [
+      "stability_bound",
+      "oracle_agreement"
+    ],
+    "key": "unstable_cfl",
+    "location_keywords": [
+      "cfl",
+      "0.52",
+      "time step"
+    ],
+    "origin": "synthetic_injection"
+  },
+  "vf85ecf": {
+    "category": "incorrect_physical_coefficient",
+    "class": "injected",
+    "description": "Diffusion coefficient multiplied by 0.5 (u_t = D/2 u_xx convention).",
+    "expected_failed_checks_hypothesis": [
+      "pde_residual",
+      "analytic_heat"
+    ],
+    "key": "half_diffusion",
+    "location_keywords": [
+      "rhs",
+      "0.5 * D",
+      "diffusion"
+    ],
+    "origin": "synthetic_injection"
+  }
+}

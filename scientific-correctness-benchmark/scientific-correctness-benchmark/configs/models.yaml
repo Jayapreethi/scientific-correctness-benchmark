@@ -1,0 +1,18 @@
+# Fill model_id and prices from the provider documentation on the day of the run. Nothing here is a claim
+# about current model names or prices. Add a new model by adding an entry; no other code changes.
+models:
+  stub:
+    adapter: stub
+    model_id: stub-model
+    temperature: 0.0
+    max_tokens: 4096
+    price_per_mtok: {input: 0.0, output: 0.0}
+  claude:
+    adapter: anthropic
+    model_id: REPLACE_WITH_EXACT_MODEL_ID
+    temperature: 0.0
+    max_tokens: 4096
+    price_per_mtok: {input: 0.0, output: 0.0}   # REPLACE from the pricing page
+  # Examples (not enabled): gpt, gemini via compat endpoint, nemotron or qwen via a vLLM or NIM server
+  # gpt:    {adapter: openai_compat, model_id: ..., api_key_env: OPENAI_API_KEY, temperature: 0.0, max_tokens: 4096, price_per_mtok: {input: 0.0, output: 0.0}}
+  # qwen:   {adapter: openai_compat, model_id: ..., base_url: http://localhost:8000/v1, api_key_env: LOCAL_API_KEY, ...}

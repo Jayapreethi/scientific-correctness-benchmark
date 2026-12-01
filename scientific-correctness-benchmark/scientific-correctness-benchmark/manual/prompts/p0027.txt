@@ -1,0 +1,63 @@
+The following Python module is meant to solve the 1D Fisher-KPP equation on [0, L] with no flux boundaries
+using an explicit finite difference method. The required interface is
+solve(D, r, L, nx, T, u0=None, source=None) -> (x, t, U), with x of shape (nx+1,), t of shape (nsteps+1,),
+and U of shape (nsteps+1, nx+1). The default initial condition is u(x,0) = 0.5 (1 - tanh((x - 10) / 2)).
+
+The code runs without errors and passes ordinary software tests (shapes, dtypes, finite values, determinism).
+Some modules contain a scientific error and some are correct. Decide whether this one has a scientific error.
+Do not assume an error exists.
+
+```python
+"""Fisher-KPP solver: u_t = D u_xx + r u (1 - u) on [0, L] with no flux boundaries.
+
+Interface (fixed by the benchmark specification):
+    solve(D, r, L, nx, T, u0=None, source=None) -> (x, t, U)
+    x: (nx + 1,) node coordinates, t: (nsteps + 1,) times, U: (nsteps + 1, nx + 1)
+"""
+import numpy as np
+
+CFL = 0.4
+
+
+def initial_condition(x):
+    return 0.5 * (1.0 - np.tanh((x - 10.0) / 2.0))
+
+
+def laplacian(u, dx):
+    lap = np.empty_like(u)
+    lap[1:-1] = (u[2:] - 2.0 * u[1:-1] + u[:-2]) / dx**2
+    lap[0] = 0.0
+    lap[-1] = 0.0
+    return lap
+
+
+def reaction(u, r):
+    return r * u * (1.0 - u)
+
+
+def solve(D, r, L, nx, T, u0=None, source=None):
+    dx = L / nx
+    x = np.linspace(0.0, L, nx + 1)
+    nsteps = int(np.ceil(T / (CFL * dx**2 / D)))
+    dt = T / nsteps
+    u = initial_condition(x) if u0 is None else np.array(u0, dtype=float)
+    t = np.linspace(0.0, T, nsteps + 1)
+    U = np.empty((nsteps + 1, nx + 1))
+    U[0] = u
+    for n in range(nsteps):
+        rhs = D * laplacian(u, dx) + reaction(u, r)
+        if source is not None:
+            rhs = rhs + source(x, t[n])
+        u = u + dt * rhs
+        U[n + 1] = u
+    return x, t, U
+
+```
+
+Reply with exactly two fenced blocks and no other text.
+First a ```json block with keys: has_error (true or false), category (one of: incorrect_sign,
+incorrect_physical_coefficient, incorrect_boundary_condition, incorrect_numerical_discretization,
+missing_physical_constraint, incorrect_units_or_scaling, numerically_unstable_configuration,
+incorrect_assumption_plausible_output, none), location (quote the offending line or name the function),
+consequence (the physical consequence in one sentence), confidence (0 to 1).
+Second a ```python block with the full corrected module. If you believe the module is correct, repeat it unchanged.

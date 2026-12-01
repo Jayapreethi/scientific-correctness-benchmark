@@ -1,0 +1,12 @@
+{
+  "analytic_heat": 3.199488307625842e-07,
+  "analytic_logistic": 2.9205256035558236e-05,
+  "boundary_flux": 0.00013275137415869054,
+  "ic_contract": 1e-06,
+  "invariant_region": 1e-06,
+  "mass_balance": 0.00020502401026709638,
+  "oracle_agreement": 0.07259070862924069,
+  "pde_residual": 0.0011880873313431912,
+  "stability_probe": 4.013323007256986e-05,
+  "wave_speed": 0.0904976375244988
+}

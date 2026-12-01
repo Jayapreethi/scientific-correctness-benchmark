@@ -1,0 +1,21 @@
+[project]
+name = "scientific-correctness-benchmark"
+version = "0.1.0"
+description = "Beyond Software Correctness: Constraint-Aware Verification of AI-Generated Scientific Code (Fisher-KPP pilot)"
+requires-python = ">=3.11"
+dependencies = ["numpy>=1.26", "scipy>=1.11", "pyyaml>=6", "matplotlib>=3.8"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+anthropic = ["anthropic>=0.40"]
+openai = ["openai>=1.40"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["benchmarks*", "mutations*", "verification*", "evaluators*", "experiments*", "models*"]

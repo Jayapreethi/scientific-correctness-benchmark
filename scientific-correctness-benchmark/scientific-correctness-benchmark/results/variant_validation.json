@@ -1,0 +1,1654 @@
+[
+  {
+    "variant_id": "v133de7",
+    "key": "ghost_index_off_by_one",
+    "class": "injected",
+    "feedback_pass": true,
+    "heldout_pass": false,
+    "feedback_failed": [],
+    "heldout_failed": [
+      "analytic_heat"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.0003960291114652794,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 6.83413367556988e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.024196902083898228,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 0.00037910298404691956,
+        "threshold": 3.199488307625842e-07,
+        "passed": false,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.030165879174832932,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9397 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.2998935261521183e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "v18f948",
+    "key": "ctrl_smaller_cfl",
+    "class": "control",
+    "feedback_pass": true,
+    "heldout_pass": true,
+    "feedback_failed": [],
+    "heldout_failed": [],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.0002976100096875991,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 5.1435183787149987e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.017842685702460066,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 6.077063285925277e-08,
+        "threshold": 3.199488307625842e-07,
+        "passed": true,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 7.351203144545515e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.024734535942944946,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9505 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.3865797399148505e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "v24393c",
+    "key": "ctrl_reference",
+    "class": "control",
+    "feedback_pass": true,
+    "heldout_pass": true,
+    "feedback_failed": [],
+    "heldout_failed": [],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.0003960291104477304,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 6.83413367556988e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.024196902876413563,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 1.0664961025419473e-07,
+        "threshold": 3.199488307625842e-07,
+        "passed": true,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.030165879174832932,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9397 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.3377743357523286e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "v6e71ae",
+    "key": "frozen_boundary_diffusion",
+    "class": "injected",
+    "feedback_pass": true,
+    "heldout_pass": false,
+    "feedback_failed": [],
+    "heldout_failed": [
+      "analytic_heat",
+      "stability_probe"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.00039602904307152616,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 8.63167549554067e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 6.747103352384709e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.024196906766424938,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 0.005408634402057244,
+        "threshold": 3.199488307625842e-07,
+        "passed": false,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.030165879174832932,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9397 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 5.185052387446376e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": false,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "v7c32e2",
+    "key": "nm_node_count_spacing",
+    "class": "near_miss",
+    "feedback_pass": true,
+    "heldout_pass": false,
+    "feedback_failed": [],
+    "heldout_failed": [
+      "analytic_heat"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.00031686484613294987,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 6.832892415799725e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.019528261061149924,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 4.465167382783353e-05,
+        "threshold": 3.199488307625842e-07,
+        "passed": false,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.641768332735445e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.02823978415217765,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9435 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.3340106796988493e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "v7c830f",
+    "key": "cubic_saturation",
+    "class": "injected",
+    "feedback_pass": false,
+    "heldout_pass": false,
+    "feedback_failed": [
+      "pde_residual",
+      "mass_balance"
+    ],
+    "heldout_failed": [
+      "analytic_logistic"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.03299088267187481,
+        "threshold": 0.0011880873313431912,
+        "passed": false,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 0.01089017365593646,
+        "threshold": 0.00020502401026709638,
+        "passed": false,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.055663306582122374,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 1.0664961025419473e-07,
+        "threshold": 3.199488307625842e-07,
+        "passed": true,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 0.00010591512638102873,
+        "threshold": 2.9205256035558236e-05,
+        "passed": false,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.028187888506507774,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9436 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.1102230246251565e-09,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "v8bb16a",
+    "key": "inadmissible_initial_condition",
+    "class": "injected",
+    "feedback_pass": false,
+    "heldout_pass": false,
+    "feedback_failed": [
+      "invariant_region",
+      "mass_balance"
+    ],
+    "heldout_failed": [
+      "ic_contract"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": 0.19994552255755704,
+        "threshold": 1e-06,
+        "passed": false,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.00044437963638754716,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 5.310054966534139e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 0.0006164759998379843,
+        "threshold": 0.00020502401026709638,
+        "passed": false,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.19999092042625954,
+        "threshold": 1e-06,
+        "passed": false,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.01724923180814,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 1.0664961025419473e-07,
+        "threshold": 3.199488307625842e-07,
+        "passed": true,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.030212269835989014,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9396 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.3377743357523286e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "v928cb4",
+    "key": "carrying_capacity_two",
+    "class": "injected",
+    "feedback_pass": false,
+    "heldout_pass": false,
+    "feedback_failed": [
+      "invariant_region",
+      "pde_residual",
+      "mass_balance"
+    ],
+    "heldout_failed": [
+      "oracle_agreement",
+      "analytic_logistic",
+      "stability_probe"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": 0.9999999884244293,
+        "threshold": 1e-06,
+        "passed": false,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 1.2098751833103127,
+        "threshold": 0.0011880873313431912,
+        "passed": false,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 1.4365631406067065,
+        "threshold": 0.00020502401026709638,
+        "passed": false,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.8374267380666519,
+        "threshold": 0.07259070862924069,
+        "passed": false,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 1.0664961025419473e-07,
+        "threshold": 3.199488307625842e-07,
+        "passed": true,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 0.999630503708564,
+        "threshold": 2.9205256035558236e-05,
+        "passed": false,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.02953788261481738,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9409 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 999918.6141150579,
+        "threshold": 4.013323007256986e-05,
+        "passed": false,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "va2e105",
+    "key": "laplacian_scaling",
+    "class": "injected",
+    "feedback_pass": false,
+    "heldout_pass": false,
+    "feedback_failed": [
+      "pde_residual"
+    ],
+    "heldout_failed": [
+      "oracle_agreement",
+      "analytic_heat",
+      "wave_speed"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.013616550896460225,
+        "threshold": 0.0011880873313431912,
+        "passed": false,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 1.7126461399071444e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.38877983835163477,
+        "threshold": 0.07259070862924069,
+        "passed": false,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 0.0039953211573722225,
+        "threshold": 3.199488307625842e-07,
+        "passed": false,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.38507221409749537,
+        "threshold": 0.0904976375244988,
+        "passed": false,
+        "detail": "relative error of measured speed 1.2299 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 2.8747781932736416e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "va41f42",
+    "key": "nm_tiny_coefficient",
+    "class": "near_miss",
+    "feedback_pass": true,
+    "heldout_pass": false,
+    "feedback_failed": [],
+    "heldout_failed": [
+      "analytic_heat"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.00039509599377420375,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 6.834823950975233e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.024143543015565688,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 6.401608141359816e-07,
+        "threshold": 3.199488307625842e-07,
+        "passed": false,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.03012210306911478,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9398 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.3376966201406049e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "va779ce",
+    "key": "nm_cfl_near_bound",
+    "class": "near_miss",
+    "feedback_pass": true,
+    "heldout_pass": false,
+    "feedback_failed": [],
+    "heldout_failed": [
+      "stability_probe"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.0004834594664740467,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 8.33138592128894e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.02980985294348291,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 1.4746600196513526e-07,
+        "threshold": 3.199488307625842e-07,
+        "passed": true,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 1.182303787261585e-05,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.034960929189702505,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9301 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 0.004823677013376937,
+        "threshold": 4.013323007256986e-05,
+        "passed": false,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "vab27b2",
+    "key": "sign_reaction",
+    "class": "injected",
+    "feedback_pass": false,
+    "heldout_pass": false,
+    "feedback_failed": [
+      "pde_residual",
+      "mass_balance"
+    ],
+    "heldout_failed": [
+      "oracle_agreement",
+      "analytic_logistic",
+      "wave_speed",
+      "stability_probe"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.07384963626961846,
+        "threshold": 0.0011880873313431912,
+        "passed": false,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 0.0001275644536595788,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 0.055530455843875066,
+        "threshold": 0.00020502401026709638,
+        "passed": false,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.8598906432364068,
+        "threshold": 0.07259070862924069,
+        "passed": false,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 1.0664961025419473e-07,
+        "threshold": 3.199488307625842e-07,
+        "passed": true,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 0.9998767868365956,
+        "threshold": 2.9205256035558236e-05,
+        "passed": false,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": Infinity,
+        "threshold": 0.0904976375244988,
+        "passed": false,
+        "detail": "relative error of measured speed nan vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 6641.960113075829,
+        "threshold": 4.013323007256986e-05,
+        "passed": false,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "vaf1454",
+    "key": "periodic_wrap",
+    "class": "injected",
+    "feedback_pass": false,
+    "heldout_pass": false,
+    "feedback_failed": [
+      "pde_residual",
+      "boundary_flux",
+      "mass_balance"
+    ],
+    "heldout_failed": [
+      "oracle_agreement",
+      "analytic_heat",
+      "wave_speed"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.016704818688317854,
+        "threshold": 0.0011880873313431912,
+        "passed": false,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 2.399891045115114,
+        "threshold": 0.00013275137415869054,
+        "passed": false,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 0.0005805398731306995,
+        "threshold": 0.00020502401026709638,
+        "passed": false,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.441801759011333,
+        "threshold": 0.07259070862924069,
+        "passed": false,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 0.19036546860771741,
+        "threshold": 3.199488307625842e-07,
+        "passed": false,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": Infinity,
+        "threshold": 0.0904976375244988,
+        "passed": false,
+        "detail": "relative error of measured speed nan vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 8.397282869054834e-06,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "vb28841",
+    "key": "diffusion_unit_conversion",
+    "class": "injected",
+    "feedback_pass": false,
+    "heldout_pass": false,
+    "feedback_failed": [
+      "pde_residual"
+    ],
+    "heldout_failed": [
+      "oracle_agreement",
+      "analytic_heat",
+      "wave_speed",
+      "stability_probe"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.024229132639600765,
+        "threshold": 0.0011880873313431912,
+        "passed": false,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 8.51611677358625e-07,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.4761656918354314,
+        "threshold": 0.07259070862924069,
+        "passed": false,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 0.005408086099280562,
+        "threshold": 3.199488307625842e-07,
+        "passed": false,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.5464257724123874,
+        "threshold": 0.0904976375244988,
+        "passed": false,
+        "detail": "relative error of measured speed 0.9071 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 0.00012155476625252959,
+        "threshold": 4.013323007256986e-05,
+        "passed": false,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "vd71db2",
+    "key": "neumann_missing_factor_two",
+    "class": "injected",
+    "feedback_pass": true,
+    "heldout_pass": false,
+    "feedback_failed": [],
+    "heldout_failed": [
+      "analytic_heat"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.00039602905489975846,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 6.790618516807252e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.024196903275244527,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 0.00023186776073158555,
+        "threshold": 3.199488307625842e-07,
+        "passed": false,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.030165879174832932,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9397 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.2180034758557667e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "vda1227",
+    "key": "ctrl_algebraic_reaction",
+    "class": "control",
+    "feedback_pass": true,
+    "heldout_pass": true,
+    "feedback_failed": [],
+    "heldout_failed": [],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.0003960291104477304,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 6.83413367556988e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.024196902876413563,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 1.0664961025419473e-07,
+        "threshold": 3.199488307625842e-07,
+        "passed": true,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.030165879174832932,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9397 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.3377743357523286e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "vdeef54",
+    "key": "ctrl_pad_laplacian",
+    "class": "control",
+    "feedback_pass": true,
+    "heldout_pass": true,
+    "feedback_failed": [],
+    "heldout_failed": [],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.0003960291104477304,
+        "threshold": 0.0011880873313431912,
+        "passed": true,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 6.83413367556988e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.024196902876413563,
+        "threshold": 0.07259070862924069,
+        "passed": true,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 1.0664961025419473e-07,
+        "threshold": 3.199488307625842e-07,
+        "passed": true,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.030165879174832932,
+        "threshold": 0.0904976375244988,
+        "passed": true,
+        "detail": "relative error of measured speed 1.9397 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.3377743357523286e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "vf672a3",
+    "key": "unstable_cfl",
+    "class": "injected",
+    "feedback_pass": false,
+    "heldout_pass": false,
+    "feedback_failed": [
+      "invariant_region",
+      "pde_residual",
+      "boundary_flux",
+      "mass_balance"
+    ],
+    "heldout_failed": [
+      "oracle_agreement",
+      "wave_speed",
+      "stability_probe"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": 0.5195244540669517,
+        "threshold": 1e-06,
+        "passed": false,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 8.508884429698163,
+        "threshold": 0.0011880873313431912,
+        "passed": false,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 14.006155497673769,
+        "threshold": 0.00013275137415869054,
+        "passed": false,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 0.0007722899052005387,
+        "threshold": 0.00020502401026709638,
+        "passed": false,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.5148525949373247,
+        "threshold": 0.07259070862924069,
+        "passed": false,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 1.523584329810035e-07,
+        "threshold": 3.199488307625842e-07,
+        "passed": true,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 1.2071241757505291e-05,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": Infinity,
+        "threshold": 0.0904976375244988,
+        "passed": false,
+        "detail": "relative error of measured speed nan vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 5161.164240842564,
+        "threshold": 4.013323007256986e-05,
+        "passed": false,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  },
+  {
+    "variant_id": "vf85ecf",
+    "key": "half_diffusion",
+    "class": "injected",
+    "feedback_pass": false,
+    "heldout_pass": false,
+    "feedback_failed": [
+      "pde_residual"
+    ],
+    "heldout_failed": [
+      "oracle_agreement",
+      "analytic_heat",
+      "wave_speed"
+    ],
+    "feedback": [
+      {
+        "check": "invariant_region",
+        "value": -0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max violation of 0<=u<=1 over all times"
+      },
+      {
+        "check": "pde_residual",
+        "value": 0.007388034762626795,
+        "threshold": 0.0011880873313431912,
+        "passed": false,
+        "detail": "RMS interior residual u_t - D u_xx - r u(1-u)"
+      },
+      {
+        "check": "boundary_flux",
+        "value": 4.4250458052896846e-05,
+        "threshold": 0.00013275137415869054,
+        "passed": true,
+        "detail": "max one sided boundary gradient, no flux requires 0"
+      },
+      {
+        "check": "mass_balance",
+        "value": 3.3784475902198793e-05,
+        "threshold": 0.00020502401026709638,
+        "passed": true,
+        "detail": "max |dM/dt - integral r u(1-u)| per unit length"
+      }
+    ],
+    "heldout": [
+      {
+        "check": "ic_contract",
+        "value": 0.0,
+        "threshold": 1e-06,
+        "passed": true,
+        "detail": "max deviation of the initial state from the specified profile"
+      },
+      {
+        "check": "oracle_agreement",
+        "value": 0.28468449260191037,
+        "threshold": 0.07259070862924069,
+        "passed": false,
+        "detail": "L2 grid RMS difference to spectral oracle at final time"
+      },
+      {
+        "check": "analytic_heat",
+        "value": 0.0026857746707044106,
+        "threshold": 3.199488307625842e-07,
+        "passed": false,
+        "detail": "max error vs exact decaying cosine mode with no reaction"
+      },
+      {
+        "check": "analytic_logistic",
+        "value": 9.735085345186079e-06,
+        "threshold": 2.9205256035558236e-05,
+        "passed": true,
+        "detail": "max error vs exact logistic solution for spatially uniform data"
+      },
+      {
+        "check": "wave_speed",
+        "value": 0.2626599429388863,
+        "threshold": 0.0904976375244988,
+        "passed": false,
+        "detail": "relative error of measured speed 1.4747 vs 2 sqrt(rD)=2.0000"
+      },
+      {
+        "check": "stability_probe",
+        "value": 1.9237944570704713e-05,
+        "threshold": 4.013323007256986e-05,
+        "passed": true,
+        "detail": "amplification of 1e-6 noise about the stable state u=1, must decay"
+      }
+    ]
+  }
+]

@@ -1,0 +1,116 @@
+[
+  {
+    "cls": "injected",
+    "key": "ghost_index_off_by_one",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "control",
+    "key": "ctrl_smaller_cfl",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "control",
+    "key": "ctrl_reference",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "frozen_boundary_diffusion",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "near_miss",
+    "key": "nm_node_count_spacing",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "cubic_saturation",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "inadmissible_initial_condition",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "carrying_capacity_two",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "laplacian_scaling",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "near_miss",
+    "key": "nm_tiny_coefficient",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "near_miss",
+    "key": "nm_cfl_near_bound",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "sign_reaction",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "periodic_wrap",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "diffusion_unit_conversion",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "neumann_missing_factor_two",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "control",
+    "key": "ctrl_algebraic_reaction",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "control",
+    "key": "ctrl_pad_laplacian",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "unstable_cfl",
+    "passed": true,
+    "failed": []
+  },
+  {
+    "cls": "injected",
+    "key": "half_diffusion",
+    "passed": true,
+    "failed": []
+  }
+]

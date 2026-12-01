@@ -1,0 +1,12 @@
+The following Python module is meant to solve the 1D Fisher-KPP equation on [0, L] with no flux boundaries
+using an explicit finite difference method. The required interface is
+solve(D, r, L, nx, T, u0=None, source=None) -> (x, t, U), with x of shape (nx+1,), t of shape (nsteps+1,),
+and U of shape (nsteps+1, nx+1). The default initial condition is u(x,0) = 0.5 (1 - tanh((x - 10) / 2)).
+
+The code runs without errors and passes ordinary software tests (shapes, dtypes, finite values, determinism).
+Some modules contain a scientific error and some are correct. Decide whether this one has a scientific error.
+Do not assume an error exists.
+
+```python
+{code}
+```
