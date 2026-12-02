@@ -8,7 +8,7 @@ from mutations.generate import ROOT, LABELS
 
 
 def test_parser_accepts_valid_and_rejects_malformed():
-    good = '```json\n{"has_error": true, "category": "incorrect_sign", "location": "x"}\n```\n```python\nx=1\n```'
+    good = '```json\n{"has_error": true, "category": "incorrect_sign", "location": "x", "consequence": "y", "confidence": 0.5}\n```\n```python\nx=1\n```'
     v, code, err = parse_response(good)
     assert v["has_error"] is True and code.strip() == "x=1" and err == ""
     assert parse_response("no blocks")[2] != ""
@@ -40,3 +40,59 @@ def test_verification_layer_is_model_independent():
         s = f.read_text()
         assert "models" not in s.replace("models/", "") or "import models" not in s
         assert "anthropic" not in s and "openai" not in s
+
+
+def test_plain_fences_bom_and_newlines():
+    from evaluators.parsing import parse_response_detailed
+    text = '\ufeff```\r\n{"has_error": true, "category": "none", "location": "solve", "consequence": "none", "confidence": 0.5}\r\n```\r\n```\r\nx=1\r\n```\r\n'
+    v, code, err, meta = parse_response_detailed(text)
+    assert err == "" and v["has_error"] is True and code == "x=1\r\n"
+    assert meta["semantic_extracted"] is True
+    assert meta["strict_format"] is False
+
+
+def test_parser_rejects_invalid_missing_and_ambiguous_blocks():
+    missing = '```json\n{}\n```'
+    assert parse_response(missing)[2]
+    invalid_json = '```json\n{bad}\n```\n```python\nx=1\n```'
+    assert parse_response(invalid_json)[2].startswith("invalid json")
+    invalid_python = '```json\n{"has_error": true, "category": "none", "location": "x", "consequence": "none", "confidence": 0.5}\n```\n```python\nif:\n```'
+    assert parse_response(invalid_python)[2].startswith("invalid python")
+    ambiguous = '```\n{}\n```\n```\n{}\n```'
+    assert parse_response(ambiguous)[2]
+    extra = 'note\n```json\n{"has_error": true, "category": "none", "location": "x", "consequence": "none", "confidence": 0.5}\n```\n```python\nx=1\n```'
+    assert parse_response(extra)[2]
+
+
+def test_parser_validates_complete_schema():
+    text = '```json\n{"has_error": true}\n```\n```python\nx=1\n```'
+    assert "invalid json schema" in parse_response(text)[2]
+
+
+def test_docker_runner_fails_closed(monkeypatch, tmp_path):
+    from verification.runner import run_candidate
+    candidate = tmp_path / "candidate.py"
+    candidate.write_text("def solve(*args, **kwargs): pass")
+    monkeypatch.setattr("verification.runner._docker_available", lambda: False)
+    r = run_candidate(candidate, {"D": 1.0})
+    assert r.ok is False
+    assert "refusing host execution" in r.error
+
+
+def test_docker_runner_uses_isolated_options(monkeypatch, tmp_path):
+    from verification import runner
+    candidate = tmp_path / "candidate.py"
+    candidate.write_text("def solve(*args, **kwargs): pass")
+    monkeypatch.setattr(runner, "_docker_available", lambda: True)
+    monkeypatch.setattr(runner.shutil, "which", lambda name: "/usr/bin/docker")
+
+    def fake_run(cmd, **kwargs):
+        assert "--network" in cmd and "none" in cmd
+        assert "--read-only" in cmd
+        assert "--cap-drop" in cmd and "ALL" in cmd
+        assert "--pids-limit" in cmd and "--cpus" in cmd and "--memory" in cmd
+        return type("P", (), {"returncode": 1, "stderr": "sandbox test failure\n"})()
+
+    monkeypatch.setattr(runner.subprocess, "run", fake_run)
+    r = runner.run_candidate(candidate, {"D": 1.0})
+    assert r.ok is False

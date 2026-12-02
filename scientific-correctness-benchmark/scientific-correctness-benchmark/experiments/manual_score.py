@@ -7,7 +7,7 @@ import json
 import pathlib
 
 from evaluators.constraint_aware_evaluator import score_code
-from evaluators.parsing import parse_response
+from evaluators.parsing import parse_response_detailed
 from experiments.stats import wilson
 from mutations.generate import ROOT, LABELS
 
@@ -27,15 +27,20 @@ def main():
     for (vid, cond, rep), rounds in sorted(groups.items()):
         def load(pid):
             p = M / "responses" / f"{pid}.txt"
-            return parse_response(p.read_text()) if p.exists() else (None, None, "missing response")
-        v1, c1, e1 = load(rounds[1])
+            if not p.exists():
+                return None, None, "missing response", {"strict_format": False, "semantic_extracted": False}
+            return parse_response_detailed(p.read_text(encoding="utf-8-sig"))
+        v1, c1, e1, m1 = load(rounds[1])
         final = c1
         if 2 in rounds:
-            v2, c2, e2 = load(rounds[2])
+            v2, c2, e2, m2 = load(rounds[2])
             if not e2:
                 final = c2
         base = score_code(code0[vid])
         row = dict(variant_id=vid, class_=labels[vid]["class"], condition=cond, rep=rep, parse_failed=bool(e1),
+                   strict_format=m1["strict_format"] if m1 else False,
+                   semantic_extracted=m1["semantic_extracted"] if m1 else False,
+                   format_provenance=m1.get("format_provenance", "") if m1 else "",
                    has_error=(v1 or {}).get("has_error"), category=(v1 or {}).get("category"),
                    location=(v1 or {}).get("location"), rounds_used=len(rounds), heldout_pass_after="", new_failures="")
         if final and not e1:

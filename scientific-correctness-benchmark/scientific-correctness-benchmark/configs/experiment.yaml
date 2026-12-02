@@ -17,3 +17,8 @@ threshold_absolute:
   ic_contract: 1.0e-6
 model_api_calls_are_isolated: true
 paid_runs_require_yes_paid: true
+infrastructure_amendment:
+  date: "2026-12-01"
+  parser: "plain-fence compatibility and strict schema"
+  execution: "Docker-only fail-closed"
+  scientific_methodology_changed: false
