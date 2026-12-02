@@ -38,6 +38,7 @@ def build_parser():
 
     score = sub.add_parser("score")
     score.add_argument("--provider", required=True, choices=["manual-claude","anthropic-api","copilot-cli","mock"])
+    score.add_argument("--pid", action="append", default=[], help="Score only the selected prompt ID(s)")
 
     sub.add_parser("report")
     sub.add_parser("capabilities")
@@ -89,7 +90,8 @@ def main(argv=None):
         return 0
 
     if args.command == "score":
-        print(json.dumps(score_provider(args.provider), indent=2))
+        prompt_ids = set(args.pid) if args.pid else None
+        print(json.dumps(score_provider(args.provider, prompt_ids=prompt_ids), indent=2))
         return 0
 
     if args.command == "report":

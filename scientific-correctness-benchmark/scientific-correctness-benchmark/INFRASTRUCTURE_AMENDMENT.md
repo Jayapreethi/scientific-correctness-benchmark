@@ -54,3 +54,37 @@ The repository-level and candidate-context `.dockerignore` files exclude private
 ## Remaining limitation
 
 A bind-mounted host candidate file is the only host-derived input visible to the candidate process. Candidate code can inspect the container's own `/sandbox` and standard libraries, but private benchmark artifacts are absent from the image and the container cannot reach the Docker daemon or host repository.
+
+# Scoring denominator amendment
+
+Date: 2026-12-02
+
+## Motivation
+
+Review of the provider-orchestration summary found that detection, classification, strict-format, and repair rates used a shared denominator. That mixed controls and near misses into measures intended to describe injected-error detection and correction, and treated parse validity inconsistently with strict-format compliance.
+
+## Revised summary definitions
+
+- `n_valid` counts every response that can be parsed, including near misses.
+- Detection and classification accuracy use parse-valid injected variants and controls; near misses are excluded from these primary metrics.
+- `false_positive_rate_controls` uses parse-valid controls only.
+- `strict_format_rate` uses all parse-valid responses, including near misses. A response can be semantically parsed without satisfying the required strict format.
+- `repair_success_injected` uses parse-valid injected variants only.
+- `repair_success_given_detected` uses parse-valid injected variants that were detected as errors.
+- Empty denominators produce `null` rather than a fabricated zero rate.
+
+## Scope and provenance
+
+This corrects summary calculations after the frozen baseline. It does not change benchmark labels, prompts, thresholds, verifier checks, raw responses, or candidate solver code. Existing summaries produced with the prior calculation must not be compared as if they used the revised definitions.
+
+The pre-amendment orchestration summary is retained locally as `results/orchestration/manual-claude/report/summary.pre-scoring-amendment.json`. Prompts p0000 and p0001 were re-scored with the revised code and Docker sandbox. Their two-row report is isolated at `results/orchestration/manual-claude/report/scoring-amendment-rescore/`; the prior full-cohort summary was not overwritten. These orchestration reports are ignored by Git. No headline metrics are reported here.
+
+## Review decisions
+
+- Retain the frozen `analytic_heat` threshold of 3.199488307625842e-07, derived as three times the reference error. In the stored variant validation all four controls pass this check, but two near misses fail it. It is sensitive to small changes and is not a general test of solver correctness; changing it requires a separate prospective amendment, not tuning to these variants.
+- The stored validation reports three of twelve injected variants passing all feedback checks, not four. The feedback checks do not flag those variants; this does not establish that condition D provides no benefit on them.
+- Retain the existing keyword localization flag only as an unvalidated exploratory field. Substring matches can be generic or miss equivalent descriptions, and controls are automatically marked correct. Exclude it from headline metrics until an independently validated adjudication procedure is specified and applied.
+
+## Validation
+
+The focused orchestration tests pass (7 tests), and the full project suite passes (28 tests). The p0000/p0001 scoped re-score completed using the Docker candidate sandbox; its ignored report is retained locally for comparison, and the previous full-cohort summary remains unchanged.

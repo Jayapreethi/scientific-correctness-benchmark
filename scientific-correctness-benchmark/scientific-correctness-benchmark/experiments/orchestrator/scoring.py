@@ -21,7 +21,7 @@ def _load_response(provider: str, pid: str):
     return parse_response_detailed(p.read_text(encoding="utf-8-sig"))
 
 
-def score_provider(provider: str):
+def score_provider(provider: str, prompt_ids: set[str] | None = None):
     if provider == "mock":
         return {"provider": "mock", "experimental": True, "excluded_from_real_results": True,
                 "n_items": 0, "by_condition": {}}
@@ -29,6 +29,10 @@ def score_provider(provider: str):
     if not key_path.exists():
         return {"provider": provider, "error": "manual/key.json missing"}
     key = json.loads(key_path.read_text())
+    if prompt_ids is not None:
+        missing = prompt_ids - set(key)
+        if missing:
+            raise ValueError(f"Unknown prompt IDs: {', '.join(sorted(missing))}")
     labels = json.loads(LABELS.read_text())
     code0 = {}
     manifest = json.loads((ROOT / "benchmarks/fisher_kpp/variants/manifest.json").read_text())
@@ -37,6 +41,8 @@ def score_provider(provider: str):
 
     groups = {}
     for pid, meta in key.items():
+        if prompt_ids is not None and pid not in prompt_ids:
+            continue
         groups.setdefault((meta["variant_id"], meta["condition"], meta["rep"]), {})[meta["round"]] = pid
 
     rows = []
@@ -62,7 +68,10 @@ def score_provider(provider: str):
             with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
                 f.write(final)
                 final_path = pathlib.Path(f.name)
-            conv = run_conventional(final_path)
+            try:
+                conv = run_conventional(final_path)
+            finally:
+                final_path.unlink(missing_ok=True)
             after = score_code(final)
             conventional_pass_after = conv["passed"]
             heldout_pass_after = after["heldout_pass"]
@@ -111,6 +120,8 @@ def score_provider(provider: str):
         rows.append(row)
 
     out = provider_root(provider) / "report"
+    if prompt_ids is not None:
+        out = out / "scoring-amendment-rescore"
     out.mkdir(parents=True, exist_ok=True)
     csv_path = out / "items.csv"
     if rows:
@@ -122,15 +133,27 @@ def score_provider(provider: str):
     summary = {"provider": provider, "n_items": len(rows), "by_condition": {}}
     for condition in "BCDS":
         subset = [r for r in rows if r["condition"] == condition]
-        valid = [r for r in subset if not r["parse_failed"]]
+        all_valid = [r for r in subset if not r["parse_failed"]]
+        valid = [r for r in all_valid if r["class"] in ("injected", "control")]
+        injected = [r for r in valid if r["class"] == "injected"]
+        controls = [r for r in valid if r["class"] == "control"]
+        detected = [r for r in injected if r["has_error"] is True]
+
+        def rate(num, den):
+            return num / den if den else None
+
         summary["by_condition"][condition] = {
             "n_items": len(subset),
-            "n_valid": len(valid),
+            "n_valid": len(all_valid),
+            "n_primary_valid": len(valid),
+            "n_near_miss_excluded": len(all_valid) - len(valid),
             "parse_failures": sum(r["parse_failed"] for r in subset),
-            "detection_accuracy": sum(r["detection_correct"] is True for r in valid) / len(valid) if valid else None,
-            "classification_accuracy": sum(r["classification_correct"] is True for r in valid) / len(valid) if valid else None,
-            "strict_format_rate": sum(r["strict_format"] for r in valid) / len(valid) if valid else None,
-            "repair_success": sum(r["heldout_pass_after"] is True for r in valid) / len(valid) if valid else None,
+            "detection_accuracy": rate(sum(r["detection_correct"] is True for r in valid), len(valid)),
+            "classification_accuracy": rate(sum(r["classification_correct"] is True for r in valid), len(valid)),
+            "false_positive_rate_controls": rate(sum(r["has_error"] is True for r in controls), len(controls)),
+            "strict_format_rate": rate(sum(r["strict_format"] for r in all_valid), len(all_valid)),
+            "repair_success_injected": rate(sum(r["heldout_pass_after"] is True for r in injected), len(injected)),
+            "repair_success_given_detected": rate(sum(r["heldout_pass_after"] is True for r in detected), len(detected)),
         }
     json_path = out / "summary.json"
     json_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
