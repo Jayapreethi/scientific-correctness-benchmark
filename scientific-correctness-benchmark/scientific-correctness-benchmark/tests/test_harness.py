@@ -96,3 +96,53 @@ def test_docker_runner_uses_isolated_options(monkeypatch, tmp_path):
     monkeypatch.setattr(runner.subprocess, "run", fake_run)
     r = runner.run_candidate(candidate, {"D": 1.0})
     assert r.ok is False
+
+
+def test_docker_runner_has_no_repository_or_socket_mount(monkeypatch, tmp_path):
+    from verification import runner
+    candidate = tmp_path / "candidate.py"
+    candidate.write_text("def solve(*args, **kwargs): pass")
+    monkeypatch.setattr(runner, "_docker_available", lambda: True)
+    monkeypatch.setattr(runner.shutil, "which", lambda name: "/usr/bin/docker")
+
+    def fake_run(cmd, **kwargs):
+        rendered = " ".join(cmd)
+        assert "--network none" in rendered
+        assert "docker.sock" not in rendered
+        assert "manual/key.json" not in rendered
+        assert "manual/responses" not in rendered
+        assert "mutations/labels" not in rendered
+        assert "configs/thresholds.json" not in rendered
+        assert f"src={candidate}" in rendered
+        assert "--mount" in cmd
+        return type("P", (), {"returncode": 1, "stderr": "sandbox test failure\n"})()
+
+    monkeypatch.setattr(runner.subprocess, "run", fake_run)
+    r = runner.run_candidate(candidate, {"D": 1.0})
+    assert r.ok is False
+
+
+def test_candidate_cannot_traverse_to_private_artifacts(tmp_path):
+    candidate = tmp_path / "traversal_probe.py"
+    candidate.write_text("""
+import pathlib
+
+def solve(*args, **kwargs):
+    forbidden = [
+        '/manual/key.json',
+        '/benchmark/manual/key.json',
+        '/proc/1/root/manual/key.json',
+        '/var/run/docker.sock',
+        '/run/docker.sock',
+    ]
+    for path in forbidden:
+        if pathlib.Path(path).exists():
+            raise RuntimeError('private artifact or host socket exposed: ' + path)
+    raise RuntimeError('candidate traversal probe did not reach solve')
+""")
+    import os
+    if os.environ.get("BENCHMARK_SANDBOX_IMAGE"):
+        from verification.runner import run_candidate
+        r = run_candidate(candidate, {"D": 1.0})
+        assert not r.ok
+        assert "private artifact or host socket exposed" not in r.error

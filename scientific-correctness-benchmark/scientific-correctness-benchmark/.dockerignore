@@ -1,0 +1,17 @@
+# Private evaluation and collection artifacts
+manual/
+responses/
+prompts/
+mutations/
+results/
+
+# Repository and source history
+.git/
+.venv/
+**/__pycache__/
+**/*.pyc
+**/*.egg-info/
+
+# Secrets and environment files
+.env
+*.key

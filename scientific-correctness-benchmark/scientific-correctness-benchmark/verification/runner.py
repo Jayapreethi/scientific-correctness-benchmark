@@ -9,7 +9,7 @@ import tempfile
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SANDBOX_IMAGE = os.environ.get("BENCHMARK_SANDBOX_IMAGE", "scientific-correctness-benchmark:audit")
+SANDBOX_IMAGE = os.environ.get("BENCHMARK_SANDBOX_IMAGE", "scientific-correctness-benchmark:audit-candidate")
 
 
 class RunResult:
@@ -48,7 +48,7 @@ def run_candidate(path, config, timeout=120):
             "--mount", f"type=bind,src={outdir},dst=/sandbox/out",
             "--workdir", "/benchmark",
             SANDBOX_IMAGE,
-            "python", "-m", "verification.worker",
+            "python", "/sandbox/worker.py",
             "/sandbox/candidate.py", json.dumps(config), "/sandbox/out/out.npz",
         ]
         try:
