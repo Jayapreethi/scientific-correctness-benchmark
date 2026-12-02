@@ -71,10 +71,21 @@ def main(argv=None):
         return 0
 
     if args.command == "resume":
-        print(json.dumps({"status": "explicit resume requested", "provider": args.provider,
-                          "pids": args.pid,
-                          "paid_approval": bool(args.approve_live),
-                          "warning": "Resume does not imply retry; review execution_state.json and response existence first."}, indent=2))
+        if args.provider in ("anthropic-api", "copilot-cli") and not args.approve_live:
+            print(json.dumps({"status": "blocked", "reason": "Paid or entitlements-based resume requires --approve-live"}, indent=2))
+            return 2
+        guard = BudgetGuard(dry_run=args.provider == "mock", approve_live=args.approve_live,
+                            budget=Budget(0, 0.0))
+        if args.provider == "mock":
+            provider = MockProvider("correct-control")
+        elif args.provider == "anthropic-api":
+            provider = AnthropicAPIProvider(live=args.approve_live)
+        elif args.provider == "copilot-cli":
+            provider = CopilotCLIProvider(live=args.approve_live)
+        else:
+            provider = ManualClaudeProvider()
+        summary = run_pending(provider, guard, pid_filter=set(args.pid))
+        print(json.dumps(summary, indent=2))
         return 0
 
     if args.command == "score":

@@ -4,7 +4,9 @@ from __future__ import annotations
 import csv
 import json
 import pathlib
+import tempfile
 
+from evaluators.conventional_tests import run_conventional
 from evaluators.constraint_aware_evaluator import score_code
 from evaluators.parsing import parse_response_detailed
 from mutations.generate import ROOT, LABELS
@@ -49,12 +51,31 @@ def score_provider(provider: str):
                 final = c2
         base = score_code(code0[vid])
         heldout_pass_after = ""
+        feedback_pass_after = ""
+        feedback_failed_after = ""
+        conventional_pass_after = ""
         new_failures = ""
+        unnecessary_modification = ""
         confidence = (v1 or {}).get("confidence") if v1 else ""
+        expected_class = labels[vid]["class"]
         if final and not e1:
+            with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as f:
+                f.write(final)
+                final_path = pathlib.Path(f.name)
+            conv = run_conventional(final_path)
             after = score_code(final)
+            conventional_pass_after = conv["passed"]
             heldout_pass_after = after["heldout_pass"]
+            feedback_pass_after = after["feedback_pass"]
+            feedback_failed_after = ";".join(after["feedback_failed"])
             new_failures = ";".join(c for c in after["heldout_failed"] if c not in base["heldout_failed"])
+            location_text = str((v1 or {}).get("location", "")).lower()
+            localization_correct = bool(expected_class == "control" or
+                                        any(k in location_text for k in labels[vid].get("location_keywords", [])))
+            unnecessary_modification = (expected_class == "control" and (v1 or {}).get("has_error") is True)
+        else:
+            localization_correct = None
+            unnecessary_modification = None
         expected_class = labels[vid]["class"]
         expected_category = labels[vid]["category"]
         detection_correct = None if not v1 or e1 else bool((v1 or {}).get("has_error")) == (expected_class == "injected")
@@ -81,6 +102,11 @@ def score_provider(provider: str):
             "rounds_used": len(rounds),
             "heldout_pass_after": heldout_pass_after,
             "new_failures": new_failures,
+            "conventional_pass_after": conventional_pass_after,
+            "feedback_pass_after": feedback_pass_after,
+            "feedback_failed_after": feedback_failed_after,
+            "localization_correct": localization_correct,
+            "unnecessary_modification": unnecessary_modification,
         }
         rows.append(row)
 
