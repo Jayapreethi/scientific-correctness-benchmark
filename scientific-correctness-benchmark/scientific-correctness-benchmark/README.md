@@ -23,3 +23,42 @@ No model has been evaluated yet and no results are claimed.
 
 Add GPT, Gemini (compat endpoint), Nemotron, Qwen by adding entries with adapter openai_compat.
 See docs/methodology.md and docs/limitations.md.
+
+## Provider-independent experiment orchestration
+
+The orchestration branch keeps manual Claude, Anthropic API, Copilot CLI, and mock results in separate provider directories under `results/orchestration/<provider>/`. Existing manual responses remain under `manual/responses/` and are never overwritten by automated providers.
+
+### Default dry-run commands (PowerShell)
+
+    python -m experiments.orchestrator status
+    python -m experiments.orchestrator run --provider mock --mock-mode correct-control --pid p0003
+    python -m experiments.orchestrator score --provider mock
+    python -m experiments.orchestrator report
+    python -m experiments.orchestrator capabilities
+
+Mock responses are isolated and must never be copied into real-provider cohorts.
+
+### Live-request controls
+
+Live execution is disabled by default. Paid providers require both `--live` and `--approve-live`, plus positive request and cost limits:
+
+    python -m experiments.orchestrator run --provider anthropic-api --live --approve-live --model REPLACE_WITH_MODEL_ID --max-requests 1 --max-usd 1.00 --pid p0003
+
+Never enable paid overages. Interruption records are persisted in `execution_state.json`; the CLI does not automatically resubmit interrupted or in-progress requests.
+
+### Resume semantics
+
+Resume is explicit and requires prompt IDs. It never silently retries an interrupted paid request:
+
+    python -m experiments.orchestrator resume --provider mock --pid p0076
+    python -m experiments.orchestrator resume --provider anthropic-api --approve-live --pid p0076
+
+For Anthropic, inspect `results/orchestration/anthropic-api/execution_state.json` and response existence before approving a retry.
+
+### Existing manual Claude workflow
+
+Manual responses remain an explicit clipboard workflow. Save raw text verbatim under `manual/responses/<pid>.txt` and run:
+
+    python -m experiments.manual_score
+
+The hardened Docker candidate image `scientific-correctness-benchmark:audit-candidate` is required for every candidate execution.

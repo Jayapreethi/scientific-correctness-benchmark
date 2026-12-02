@@ -13,3 +13,6 @@ manual/key.json
 manual/responses/
 manual/derived/
 results/manual/
+
+# Automation execution artifacts (provider-separated raw responses and state)
+results/orchestration/
