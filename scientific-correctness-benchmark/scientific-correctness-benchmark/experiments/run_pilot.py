@@ -7,8 +7,10 @@ S matched budget self review (same number of model calls as D used on that item)
 import argparse
 import hashlib
 import json
+import math
 import os
 import pathlib
+import time
 from decimal import Decimal
 
 from evaluators.conventional_tests import run_conventional
@@ -19,6 +21,47 @@ from models.base import Completion
 from experiments.pilot_budget import PilotBudget
 from mutations.generate import LABELS, ROOT
 from verification import checks
+
+
+class RateLimitExhausted(RuntimeError):
+    pass
+
+
+class PacedModel:
+    def __init__(self, model, min_delay, retries=4):
+        self.model = model
+        self.cfg = model.cfg
+        self.min_delay = min_delay
+        self.retries = retries
+        self.last_request = None
+
+    def complete(self, system, prompt):
+        from openai import RateLimitError
+
+        for attempt in range(self.retries + 1):
+            if self.last_request is not None:
+                delay = self.min_delay - (time.monotonic() - self.last_request)
+                if delay > 0:
+                    time.sleep(delay)
+            self.last_request = time.monotonic()
+            try:
+                return self.model.complete(system, prompt)
+            except RateLimitError as error:
+                if attempt == self.retries:
+                    raise RateLimitExhausted("HTTP 429 retry limit reached; resume later") from error
+                delay = min(60.0, max(self.min_delay, 2.0 ** attempt))
+                retry_after = error.response.headers.get("retry-after") if error.response is not None else None
+                try:
+                    if retry_after is not None:
+                        delay = max(delay, float(retry_after))
+                except ValueError:
+                    pass
+                if not math.isfinite(delay):
+                    raise RateLimitExhausted("Invalid retry-after; resume later") from error
+                time.sleep(delay)
+
+    def cost_usd(self, completion):
+        return self.model.cost_usd(completion)
 
 
 class RunLog(list):
@@ -101,6 +144,10 @@ class ResumeCallLog(list):
     def settle(self, meta, cost):
         self.budget.settle(self.request_id(meta), Decimal(str(cost)))
 
+    def request_failed(self, meta, error):
+        if isinstance(error, RateLimitExhausted):
+            self.budget.reject(self.request_id(meta))
+
 
 def load_items():
     man = json.loads((ROOT / "benchmarks/fisher_kpp/variants/manifest.json").read_text())
@@ -122,6 +169,7 @@ def main():
     ap.add_argument("--yes-paid", action="store_true", help="required for any non stub model")
     ap.add_argument("--free-tier-confirmed", action="store_true",
                     help="attest that the Gemini API project is on the free tier")
+    ap.add_argument("--min-delay", type=float, default=0.0, help="minimum seconds between provider requests")
     ap.add_argument("--resume", action="store_true", help="resume an existing run without repeating completed calls")
     ap.add_argument("--budget-usd", default=None, help="shared budget ceiling in USD")
     ap.add_argument("--reserve-usd", default=None, help="conservative maximum cost reserved per live request")
@@ -129,6 +177,8 @@ def main():
     ap.add_argument("--thresholds", type=pathlib.Path, default=checks.THRESH_PATH,
                     help="threshold file for this run; defaults to the frozen baseline")
     a = ap.parse_args()
+    if not math.isfinite(a.min_delay) or a.min_delay < 0:
+        ap.error("--min-delay must be finite and nonnegative")
     checks.THRESH_PATH = a.thresholds.resolve()
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -147,6 +197,8 @@ def main():
     model = load_model(a.model, dry_run=a.dry_run)
     if a.dry_run or a.free_tier_confirmed:
         model.cfg = dict(model.cfg, price_per_mtok={"input": 0.0, "output": 0.0})
+    if not a.dry_run and a.model == "gemini":
+        model = PacedModel(model, a.min_delay)
     items = load_items()
     if a.limit:
         items = items[: a.limit]
@@ -159,12 +211,12 @@ def main():
                     prompt_files_sha256={path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                                          for path in sorted((ROOT / "prompts").glob("*.txt"))},
                     items_sha256=hashlib.sha256(json.dumps(items, sort_keys=True).encode()).hexdigest())
-    if a.resume:
-        if not metadata_path.exists() or json.loads(metadata_path.read_text(encoding="utf-8")) != identity:
-            raise SystemExit("Run metadata missing or changed; refusing resume")
+    if a.resume and metadata_path.exists():
+        if json.loads(metadata_path.read_text(encoding="utf-8")) != identity:
+            raise SystemExit("Run metadata changed; refusing resume")
     else:
         if any((out / name).exists() for name in ("calls.jsonl", "items.jsonl", "run_meta.json")):
-            raise SystemExit("Refusing to overwrite an existing run; select a new output directory")
+            raise SystemExit("Run metadata missing or output already exists; refusing to overwrite")
         with metadata_path.open("x", encoding="utf-8") as metadata:
             json.dump(identity, metadata, indent=2)
     budget = PilotBudget(a.budget_dir or out, budget_limit)

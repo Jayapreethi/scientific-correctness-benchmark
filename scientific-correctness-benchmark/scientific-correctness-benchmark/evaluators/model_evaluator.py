@@ -44,7 +44,12 @@ def call(model, prompt, log, meta):
             return replayed
         log.reserve(model, prompt, meta)
     t0 = time.time()
-    c = model.complete(_t("system.txt"), prompt)
+    try:
+        c = model.complete(_t("system.txt"), prompt)
+    except Exception as error:
+        if hasattr(log, "request_failed"):
+            log.request_failed(meta, error)
+        raise
     rec = dict(meta, prompt=prompt, response=c.text, requested_model=model.cfg["model_id"],
                returned_model=c.returned_model, temperature=model.cfg.get("temperature"),
                model_id_exact_match=(c.returned_model == model.cfg["model_id"] if c.returned_model else None),

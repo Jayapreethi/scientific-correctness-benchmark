@@ -26,6 +26,7 @@ models:
     model_id: gemini-3.8-flash
     api_key_env: GEMINI_API_KEY
     base_url: https://generativelanguage.googleapis.com/v1beta/openai/
+    sdk_max_retries: 0
     temperature: null
     max_tokens: 4096
     price_per_mtok: {input: 0.75, output: 3.75}

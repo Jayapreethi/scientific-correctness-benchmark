@@ -155,11 +155,13 @@ class PilotBudget:
                     raise ValueError("invalid request entry")
                 status = entry.get("status")
                 expected_keys = {"status", "amount", "actual_cost"} if status == "overrun" else {"status", "amount"}
-                if set(entry) != expected_keys or status not in ("pending", "settled", "overrun"):
+                if set(entry) != expected_keys or status not in ("pending", "settled", "overrun", "rejected"):
                     raise ValueError("invalid request fields")
                 if not isinstance(entry["amount"], str):
                     raise ValueError("invalid request fields")
                 amount = _money(entry["amount"])
+                if status == "rejected" and amount != 0:
+                    raise ValueError("invalid rejected request")
                 if status == "overrun":
                     if not isinstance(entry["actual_cost"], str) or _money(entry["actual_cost"]) <= amount:
                         raise ValueError("invalid overrun")
@@ -212,7 +214,7 @@ class PilotBudget:
             if new_lock:
                 raise LedgerError("lock file was missing for an existing ledger")
             state = self._read()
-            if request_id in state["requests"]:
+            if request_id in state["requests"] and state["requests"][request_id]["status"] != "rejected":
                 raise DuplicateRequest("request ID has already been used")
             if any(entry["status"] == "overrun" for entry in state["requests"].values()):
                 raise BudgetError("ledger is blocked by a reservation overrun")
@@ -222,6 +224,18 @@ class PilotBudget:
                 if spent + reserved + amount > _money(state["limit"]):
                     raise BudgetExceeded("reservation would exceed the budget")
             state["requests"][request_id] = {"status": "pending", "amount": str(amount)}
+            self._write(state)
+
+    def reject(self, request_id):
+        request_id = _request_id(request_id)
+        with self._locked() as (new_lock, _descriptor):
+            if new_lock:
+                raise LedgerError("lock file was missing for an existing ledger")
+            state = self._read()
+            entry = state["requests"].get(request_id)
+            if entry is None or entry["status"] != "pending":
+                raise BudgetError("request is not pending")
+            state["requests"][request_id] = {"status": "rejected", "amount": "0"}
             self._write(state)
 
     def settle(self, request_id, actual_cost):

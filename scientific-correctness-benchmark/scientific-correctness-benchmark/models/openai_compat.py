@@ -14,7 +14,10 @@ class OpenAICompatAdapter(ModelAdapter):
         key = os.environ.get(cfg.get("api_key_env", "OPENAI_API_KEY"))
         if not key:
             raise RuntimeError(f"{cfg.get('api_key_env', 'OPENAI_API_KEY')} is not set")
-        self.client = OpenAI(api_key=key, base_url=cfg.get("base_url"))
+        options = {"api_key": key, "base_url": cfg.get("base_url")}
+        if "sdk_max_retries" in cfg:
+            options["max_retries"] = cfg["sdk_max_retries"]
+        self.client = OpenAI(**options)
 
     def complete(self, system, prompt):
         kw = dict(model=self.cfg["model_id"],

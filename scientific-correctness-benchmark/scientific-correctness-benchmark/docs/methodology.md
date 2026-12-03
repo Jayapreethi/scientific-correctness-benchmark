@@ -72,6 +72,21 @@ For a live Gemini free-tier pilot, `--free-tier-confirmed --budget-usd 0 --reser
 attestation, not a billing check; only use it after confirming that the API project is actually on the free tier.
 The recorded cost is then zero by assumption, not verified against a provider invoice.
 
+For a single-process Gemini pilot, run the following from the project directory after setting `GEMINI_API_KEY`
+in the local environment and confirming the project's billing status:
+
+```powershell
+python -m experiments.run_pilot --model gemini --free-tier-confirmed --budget-usd 0 --reserve-usd 0 --min-delay 6.5 --resume --thresholds configs/thresholds.cn_rk4.json --out results/gemini-free-pilot
+python -m experiments.analyze results/gemini-free-pilot
+```
+
+The same command initializes a new run or resumes matching metadata. Pacing is per process, not a global rate
+limit; do not run multiple workers against the same free-tier quota without external coordination. Confirmed HTTP
+429 responses are retried with bounded exponential backoff; after exhaustion the rejected request can be resumed.
+Network failures and interrupted requests may have unknown outcomes and remain blocked for reconciliation. Gemini
+free-tier data may be used for provider product improvement; review every prompt and response before publication.
+The output directory is not ignored, but audit any raw trajectories for sensitive data before tracking or sharing.
+
 ## Natural error experiment
 experiments/natural_errors.py asks a model to write the solver from a specification, screens it, and marks
 modules that pass conventional tests but fail a verifier as candidates only.

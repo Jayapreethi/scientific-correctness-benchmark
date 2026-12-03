@@ -84,3 +84,92 @@ def test_resume_blocks_unknown_outcome_and_duplicate_or_torn_jsonl(tmp_path):
     path.write_text('{"variant_id":"v1"}\n{"variant_id":"v1"}\n')
     with pytest.raises(ValueError, match="Duplicate"):
         scan_jsonl(path, ("variant_id",))
+
+
+def test_paced_model_retries_only_rate_limits(monkeypatch):
+    import types
+    from experiments import run_pilot
+
+    class FakeRateLimit(Exception):
+        response = types.SimpleNamespace(headers={"retry-after": "9"})
+
+    monkeypatch.setitem(sys.modules, "openai", types.SimpleNamespace(RateLimitError=FakeRateLimit))
+    now = [0.0]
+    delays = []
+
+    def fake_sleep(delay):
+        delays.append(delay)
+        now[0] += delay
+
+    monkeypatch.setattr(run_pilot.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(run_pilot.time, "sleep", fake_sleep)
+    attempts = []
+
+    class FakeModel:
+        cfg = {}
+
+        def complete(self, system, prompt):
+            attempts.append(now[0])
+            if len(attempts) == 1:
+                raise FakeRateLimit()
+            return "ok"
+
+    model = run_pilot.PacedModel(FakeModel(), 6.5)
+    assert model.complete("system", "prompt") == "ok"
+    assert model.complete("system", "prompt") == "ok"
+    assert attempts == [0.0, 9.0, 15.5]
+    assert delays == [9.0, 6.5]
+
+
+def test_resume_initializes_new_run_and_reopens_it(monkeypatch, tmp_path):
+    from experiments import run_pilot
+    from models.stub import StubAdapter
+
+    monkeypatch.setattr(run_pilot, "load_items", lambda: [])
+    monkeypatch.setattr(run_pilot, "load_model", lambda name, dry_run: StubAdapter({"model_id": "stub-model"}))
+    monkeypatch.setattr(sys, "argv", ["run_pilot", "--model", "gemini", "--dry-run", "--resume", "--out", str(tmp_path)])
+    run_pilot.main()
+    run_pilot.main()
+    assert (tmp_path / "run_meta.json").exists()
+    assert (tmp_path / "budget_ledger.json").exists()
+
+
+def test_rate_limit_exhaustion_can_resume_but_network_failure_cannot(monkeypatch, tmp_path):
+    import types
+    import pytest
+    from evaluators.model_evaluator import call
+    from experiments import run_pilot
+    from experiments.pilot_budget import PilotBudget, DuplicateRequest
+
+    class FakeRateLimit(Exception):
+        response = types.SimpleNamespace(headers={})
+
+    monkeypatch.setitem(sys.modules, "openai", types.SimpleNamespace(RateLimitError=FakeRateLimit))
+    monkeypatch.setattr(run_pilot.time, "sleep", lambda seconds: None)
+
+    class FakeModel:
+        cfg = {"model_id": "gemini"}
+
+        def complete(self, system, prompt):
+            raise FakeRateLimit()
+
+    budget = PilotBudget(tmp_path, "0")
+    meta = {"variant_id": "v1", "condition": "C", "rep": 0, "attempt": 1}
+    log = run_pilot.ResumeCallLog(tmp_path / "calls.jsonl", budget, "0")
+    with pytest.raises(run_pilot.RateLimitExhausted):
+        call(run_pilot.PacedModel(FakeModel(), 0, retries=1), "prompt", log, meta)
+    assert budget.snapshot()["requests"][log.request_id(meta)]["status"] == "rejected"
+    log.reserve(None, "prompt", meta)
+    with pytest.raises(DuplicateRequest):
+        log.reserve(None, "prompt", meta)
+
+    class NetworkModel(FakeModel):
+        def complete(self, system, prompt):
+            raise ConnectionError("outcome unknown")
+
+    other = {"variant_id": "v2", "condition": "C", "rep": 0, "attempt": 1}
+    with pytest.raises(ConnectionError):
+        call(run_pilot.PacedModel(NetworkModel(), 0, retries=1), "prompt", log, other)
+    assert budget.snapshot()["requests"][log.request_id(other)]["status"] == "pending"
+    with pytest.raises(DuplicateRequest):
+        log.reserve(None, "prompt", other)
