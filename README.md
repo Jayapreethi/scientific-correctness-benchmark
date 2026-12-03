@@ -12,7 +12,7 @@ and evaluates candidate solvers against numerical and physical checks. The bench
 
 ## Current status
 
-The benchmark and provider orchestration are implemented. **No model evaluation results are reported yet.** The variants are synthetic test cases, not observed model failures. This is a small, single-equation pilot, not evidence about the general scientific ability of language models.
+The benchmark and provider orchestration are implemented. The variants are synthetic test cases, not observed model failures. This is a small, single-equation pilot, not evidence about the general scientific ability of language models.
 
 This repository publishes the mutation labels and verifier checks for transparency and reproducibility. It is therefore **not a blind benchmark**: evaluated models may have encountered the checks or labels during training or through prior access to this repository.
 
