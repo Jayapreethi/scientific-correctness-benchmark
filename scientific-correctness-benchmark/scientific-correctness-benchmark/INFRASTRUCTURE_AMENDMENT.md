@@ -88,3 +88,15 @@ The pre-amendment orchestration summary is retained locally as `results/orchestr
 ## Validation
 
 The focused orchestration tests pass (7 tests), and the full project suite passes (28 tests). The p0000/p0001 scoped re-score completed using the Docker candidate sandbox; its ignored report is retained locally for comparison, and the previous full-cohort summary remains unchanged.
+
+# Prospective calibration and guidance amendment
+
+Date: 2026-12-03
+
+This amendment defines a prospective protocol, separate from the frozen baseline and prior model responses. The 19-item evaluation matrix remains unchanged; the independent calibration control is not a twentieth evaluation item.
+
+The calibration control uses Crank-Nicolson diffusion with discrete no-flux boundary rows and RK4 reaction half-steps in a Strang splitting. The proposed `configs/thresholds.cn_rk4.json` keeps each original held-out limit or three times the control's measured error, whichever is larger; the initial-condition contract and all feedback limits are unchanged. Only the stability-probe limit increased, from 4.013323007256986e-05 to 4.619371551939366e-05. Both the reference and calibration control passed the six held-out checks against the proposed thresholds. A fresh Docker revalidation of all 19 existing variants found all four controls pass and all twelve injected variants fail at least one held-out check; all three near misses also fail at least one check. The original `configs/thresholds.json` remains unchanged.
+
+Condition C and matched self-review S use revised guidance without explicit mass-balance or front-speed hints. Condition D retains its previous guidance and feedback. Generated manual prompt files are historical artifacts and are not rewritten; new pilot runs generate prompts from the revised templates. Results collected under different prompts or thresholds must not be pooled as though they used the same protocol.
+
+The pilot runner can explicitly select a threshold file with `--thresholds` and records its SHA-256 and the Condition C guidance SHA-256 in run metadata. API model IDs, prices, spending limit, and publication destination must be settled before a paid evaluation. No new model results are claimed by this amendment.

@@ -27,6 +27,13 @@ def test_prompts_do_not_leak_labels():
                 assert secret.lower() not in p, (m["variant_id"], cond, secret)
 
 
+def test_condition_c_omits_mass_balance_and_front_speed_hints():
+    guided = build_prompt("C", "pass")
+    feedback = build_prompt("D", "pass")
+    assert "d/dt integral" not in guided and "2 sqrt(r D)" not in guided
+    assert "d/dt integral" in feedback and "2 sqrt(r D)" in feedback
+
+
 def test_wilson_and_mcnemar():
     p, lo, hi = wilson(5, 10)
     assert lo < 0.5 < hi and 0 < lo and hi < 1

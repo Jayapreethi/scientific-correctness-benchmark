@@ -65,7 +65,7 @@ def round2():
         if err:
             continue
         code0 = items[k["variant_id"]]["code"]
-        base = build_prompt("C", code0) + "\n\nPrevious corrected module:\n```python\n" + code + "\n```\n"
+        base = build_prompt("D" if k["condition"] == "D" else "C", code0) + "\n\nPrevious corrected module:\n```python\n" + code + "\n```\n"
         if k["condition"] == "D":
             rep_txt = format_report(C.run_set(_tmp(code), C.FEEDBACK))
             tail = _t("retry_with_feedback.txt").format(report=rep_txt)

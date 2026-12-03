@@ -5,6 +5,7 @@ Conditions: A conventional tests, B no guidance, C guidance, D guidance + verifi
 S matched budget self review (same number of model calls as D used on that item), E physics tests without a model.
 """
 import argparse
+import hashlib
 import json
 import pathlib
 
@@ -13,6 +14,19 @@ from evaluators.constraint_aware_evaluator import condition_E, score_code
 from evaluators.model_evaluator import evaluate_item
 from models.registry import load_model
 from mutations.generate import LABELS, ROOT
+from verification import checks
+
+
+class RunLog(list):
+    def __init__(self, path):
+        super().__init__()
+        self.path = path
+        self.path.touch(exist_ok=False)
+
+    def append(self, record):
+        with self.path.open("a", encoding="utf-8") as output:
+            output.write(json.dumps(record) + "\n")
+        super().append(record)
 
 
 def load_items():
@@ -33,7 +47,10 @@ def main():
     ap.add_argument("--limit", type=int, default=None, help="use only the first N items (smoke test)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--yes-paid", action="store_true", help="required for any non stub model")
+    ap.add_argument("--thresholds", type=pathlib.Path, default=checks.THRESH_PATH,
+                    help="threshold file for this run; defaults to the frozen baseline")
     a = ap.parse_args()
+    checks.THRESH_PATH = a.thresholds.resolve()
     out = pathlib.Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     if a.model != "stub" and not a.dry_run and not a.yes_paid:
@@ -42,7 +59,9 @@ def main():
     items = load_items()
     if a.limit:
         items = items[: a.limit]
-    calls, rows = [], []
+    if any((out / name).exists() for name in ("calls.jsonl", "items.jsonl", "run_meta.json")):
+        raise SystemExit("Refusing to overwrite an existing run; select a new output directory")
+    calls, rows = RunLog(out / "calls.jsonl"), RunLog(out / "items.jsonl")
     for it in items:
         vid, code, lab = it["variant_id"], it["code"], it["label"]
         base = score_code(code)
@@ -65,10 +84,12 @@ def main():
                               new_failures=[c for c in after["heldout_failed"] if c not in base["heldout_failed"]]))
                 r.pop("final_code")
                 rows.append(r)
-    (out / "calls.jsonl").write_text("\n".join(json.dumps(c) for c in calls) + "\n")
-    (out / "items.jsonl").write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+    threshold_hash = hashlib.sha256(checks.THRESH_PATH.read_bytes()).hexdigest()
+    guidance_hash = hashlib.sha256((ROOT / "prompts/physics_guidance_c.txt").read_bytes()).hexdigest()
     (out / "run_meta.json").write_text(json.dumps(dict(model=a.model, dry_run=a.dry_run, reps=a.reps,
-                                                       max_attempts=a.max_attempts, n_calls=len(calls)), indent=2))
+                                                       max_attempts=a.max_attempts, n_calls=len(calls),
+                                                       thresholds=str(checks.THRESH_PATH), threshold_sha256=threshold_hash,
+                                                       condition_c_guidance_sha256=guidance_hash), indent=2))
     print(f"wrote {len(rows)} item rows and {len(calls)} calls to {out}")
 
 

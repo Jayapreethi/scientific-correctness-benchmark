@@ -20,7 +20,9 @@ def _t(name):
 
 def build_prompt(condition, code, report=None):
     base = _t("task_common.txt").format(code=code)
-    if condition in ("C", "D"):
+    if condition == "C":
+        base += "\n" + _t("physics_guidance_c.txt")
+    elif condition == "D":
         base += "\n" + _t("physics_guidance.txt")
     if condition == "D" and report is not None:
         base += "\n" + _t("feedback_report.txt").format(report=report)
@@ -81,7 +83,7 @@ def evaluate_item(model, variant, condition, code, rep, max_attempts, log, budge
             rep_k = format_report(C.run_set(_check_code(current_code), C.FEEDBACK))
             if all(r["passed"] for r in C.run_set(_check_code(current_code), C.FEEDBACK)):
                 break
-            prompt = build_prompt("C", code) + "\n\nPrevious corrected module:\n```python\n" + current_code + \
+            prompt = build_prompt("D", code) + "\n\nPrevious corrected module:\n```python\n" + current_code + \
                 "\n```\n" + _t("retry_with_feedback.txt").format(report=rep_k) + "\n" + _t("format.txt")
         else:  # S
             prompt = build_prompt("C", code) + "\n\nPrevious corrected module:\n```python\n" + current_code + \
