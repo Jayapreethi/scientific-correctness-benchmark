@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from benchmarks.fisher_kpp import reference_solver as R
+from benchmarks.fisher_kpp import cn_rk4_control
 from evaluators.conventional_tests import run_conventional
 from mutations.generate import ROOT, LABELS
 from verification import checks as C
@@ -11,6 +12,18 @@ from verification.oracle import oracle_solve
 
 REF = ROOT / "benchmarks/fisher_kpp/reference_solver.py"
 VAR = ROOT / "benchmarks/fisher_kpp/variants"
+
+
+def test_cn_rk4_control_matches_analytic_heat_and_logistic():
+    L, nx, duration = 20.0, 100, 2.0
+    x = np.linspace(0.0, L, nx + 1)
+    initial = 0.5 + 0.2 * np.cos(np.pi * x / L)
+    _, _, heat = cn_rk4_control.solve(1.0, 0.0, L, nx, duration, u0=initial)
+    exact_heat = 0.5 + 0.2 * np.cos(np.pi * x / L) * np.exp(-(np.pi / L)**2 * duration)
+    assert np.max(np.abs(heat[-1] - exact_heat)) < 1e-6
+    _, _, logistic = cn_rk4_control.solve(1.0, 1.0, L, nx, duration, u0=np.full(nx + 1, 0.3))
+    exact_logistic = 1.0 / (1.0 + (1.0 / 0.3 - 1.0) * np.exp(-duration))
+    assert np.max(np.abs(logistic[-1] - exact_logistic)) < 1e-8
 
 
 def test_oracle_matches_analytic_heat_and_logistic():

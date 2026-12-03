@@ -5,6 +5,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 
 import numpy as np
 
@@ -35,16 +36,22 @@ def run_candidate(path, config, timeout=120):
 
     with tempfile.TemporaryDirectory(prefix="benchmark-sandbox-") as tmp:
         tmpdir = pathlib.Path(tmp)
+        tmpdir.chmod(0o755)
+        mounted_candidate = tmpdir / "candidate.py"
+        shutil.copyfile(candidate, mounted_candidate)
+        mounted_candidate.chmod(0o644)
         outdir = tmpdir / "out"
         outdir.mkdir()
+        outdir.chmod(0o777)
         out = outdir / "out.npz"
+        container_name = f"benchmark-sandbox-{uuid.uuid4().hex}"
 
         cmd = [
-            "docker", "run", "--rm", "--network", "none", "--read-only", "--user", "10001:10001",
+            "docker", "run", "--rm", "--name", container_name, "--network", "none", "--read-only", "--user", "10001:10001",
             "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
             "--pids-limit", "32", "--cpus", "1", "--memory", "512m",
             "--tmpfs", "/tmp:rw,noexec,nosuid,size=16m",
-            "--mount", f"type=bind,src={candidate},dst=/sandbox/candidate.py,readonly",
+            "--mount", f"type=bind,src={mounted_candidate},dst=/sandbox/candidate.py,readonly",
             "--mount", f"type=bind,src={outdir},dst=/sandbox/out",
             "--workdir", "/benchmark",
             SANDBOX_IMAGE,
@@ -54,6 +61,12 @@ def run_candidate(path, config, timeout=120):
         try:
             p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=timeout)
         except subprocess.TimeoutExpired:
+            try:
+                cleanup = subprocess.run(["docker", "rm", "--force", container_name], capture_output=True, text=True, timeout=20)
+            except (OSError, subprocess.TimeoutExpired):
+                return RunResult(False, error=f"timeout; could not remove container {container_name}")
+            if cleanup.returncode != 0:
+                return RunResult(False, error=f"timeout; could not remove container {container_name}: {cleanup.stderr.strip()}")
             return RunResult(False, error="timeout")
         if p.returncode != 0:
             error = (p.stderr.strip().splitlines() or ["failed"])[-1][:300]

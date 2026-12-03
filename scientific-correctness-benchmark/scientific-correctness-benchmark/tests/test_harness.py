@@ -113,13 +113,38 @@ def test_docker_runner_has_no_repository_or_socket_mount(monkeypatch, tmp_path):
         assert "manual/responses" not in rendered
         assert "mutations/labels" not in rendered
         assert "configs/thresholds.json" not in rendered
-        assert f"src={candidate}" in rendered
+        candidate_mount = next(arg for arg in cmd if "dst=/sandbox/candidate.py" in arg)
+        assert candidate_mount.endswith(",dst=/sandbox/candidate.py,readonly")
+        assert pathlib.Path(candidate_mount.split("src=", 1)[1].split(",", 1)[0]).read_text() == candidate.read_text()
         assert "--mount" in cmd
         return type("P", (), {"returncode": 1, "stderr": "sandbox test failure\n"})()
 
     monkeypatch.setattr(runner.subprocess, "run", fake_run)
     r = runner.run_candidate(candidate, {"D": 1.0})
     assert r.ok is False
+
+
+def test_docker_runner_removes_timed_out_container(monkeypatch, tmp_path):
+    import subprocess
+    from verification import runner
+
+    candidate = tmp_path / "candidate.py"
+    candidate.write_text("def solve(*args, **kwargs): pass")
+    monkeypatch.setattr(runner, "_docker_available", lambda: True)
+    monkeypatch.setattr(runner.shutil, "which", lambda name: "/usr/bin/docker")
+    calls = []
+
+    def fake_run(cmd, **kwargs):
+        calls.append(cmd)
+        if cmd[1] == "run":
+            raise subprocess.TimeoutExpired(cmd, 1)
+        return type("P", (), {"returncode": 0})()
+
+    monkeypatch.setattr(runner.subprocess, "run", fake_run)
+    result = runner.run_candidate(candidate, {"D": 1.0}, timeout=1)
+    name = calls[0][calls[0].index("--name") + 1]
+    assert calls[1] == ["docker", "rm", "--force", name]
+    assert not result.ok and result.error == "timeout"
 
 
 def test_candidate_cannot_traverse_to_private_artifacts(tmp_path):
