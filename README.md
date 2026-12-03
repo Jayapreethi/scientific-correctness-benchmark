@@ -1,8 +1,5 @@
 # Scientific Correctness Benchmark
 
-![Uploading Green Path to Trustworthy Computing.png…]()
-
-
 This repository is a research pilot for evaluating whether AI-generated scientific code is correct in more than the ordinary software sense. It asks whether a model can identify and repair errors that still produce code with the expected interface, shapes, and finite outputs.
 
 ![Code execution is not the same as scientific validity; trustworthy scientific computing also requires physical consistency, numerical stability, and reproducibility.](images/Green%20Path%20to%20Trustworthy%20Computing.png)
