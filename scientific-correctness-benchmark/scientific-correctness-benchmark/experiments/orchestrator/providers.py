@@ -14,7 +14,7 @@ from models.base import Completion
 @dataclass
 class ProviderResult:
     text: str
-    returned_model: str
+    returned_model: Optional[str]
     input_tokens: int = 0
     output_tokens: int = 0
     latency_s: float = 0.0
@@ -55,7 +55,7 @@ class MockProvider(Provider):
 
 class AnthropicAPIProvider(Provider):
     name = "anthropic-api"
-    def __init__(self, model_id: str = "", temperature: float = 0.0,
+    def __init__(self, model_id: str = "", temperature: Optional[float] = None,
                  max_tokens: int = 4096, live: bool = False):
         self.live = live
         self.model_id = model_id
@@ -74,12 +74,14 @@ class AnthropicAPIProvider(Provider):
             raise RuntimeError("anthropic package is not installed") from exc
         t0 = time.time()
         client = anthropic.Anthropic(api_key=key)
-        response = client.messages.create(model=self.model_id, max_tokens=self.max_tokens,
-                                          temperature=self.temperature,
-                                          system="Follow the benchmark response format exactly. Do not use tools.",
-                                          messages=[{"role":"user","content":prompt}])
+        request = dict(model=self.model_id, max_tokens=self.max_tokens,
+                       system="Follow the benchmark response format exactly. Do not use tools.",
+                       messages=[{"role":"user","content":prompt}])
+        if self.temperature is not None:
+            request["temperature"] = self.temperature
+        response = client.messages.create(**request)
         text = "".join(b.text for b in response.content if getattr(b, "type", "") == "text")
-        return ProviderResult(text, getattr(response, "model", self.model_id),
+        return ProviderResult(text, getattr(response, "model", None),
                               response.usage.input_tokens, response.usage.output_tokens,
                               time.time()-t0,
                               raw_meta={"stop_reason": response.stop_reason})

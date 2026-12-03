@@ -38,13 +38,21 @@ def format_report(results):
 
 
 def call(model, prompt, log, meta):
+    if hasattr(log, "replay"):
+        replayed = log.replay(model, prompt, meta)
+        if replayed is not None:
+            return replayed
+        log.reserve(model, prompt, meta)
     t0 = time.time()
     c = model.complete(_t("system.txt"), prompt)
     rec = dict(meta, prompt=prompt, response=c.text, requested_model=model.cfg["model_id"],
                returned_model=c.returned_model, temperature=model.cfg.get("temperature"),
+               model_id_exact_match=(c.returned_model == model.cfg["model_id"] if c.returned_model else None),
                input_tokens=c.input_tokens, output_tokens=c.output_tokens, latency_s=c.latency_s,
                cost_usd=model.cost_usd(c), wall_s=time.time() - t0)
     log.append(rec)
+    if hasattr(log, "settle"):
+        log.settle(meta, rec["cost_usd"])
     return c, rec
 
 

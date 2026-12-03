@@ -59,6 +59,45 @@ def test_copilot_capability_report_is_conservative():
     assert report["model_routing_disclaimer"]
 
 
+def test_anthropic_provider_does_not_invent_returned_model(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from experiments.orchestrator.providers import AnthropicAPIProvider
+
+    requests = []
+    response = SimpleNamespace(content=[], usage=SimpleNamespace(input_tokens=1, output_tokens=2), stop_reason="end_turn")
+    client = SimpleNamespace(messages=SimpleNamespace(create=lambda **kwargs: requests.append(kwargs) or response))
+    monkeypatch.setitem(sys.modules, "anthropic", SimpleNamespace(Anthropic=lambda **kwargs: client))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    provider = AnthropicAPIProvider(model_id="claude-sonnet-5-5", live=True)
+    result = provider.complete("prompt")
+    assert result.returned_model is None
+    assert requests[0]["model"] == "claude-sonnet-5-5"
+    assert "temperature" not in requests[0]
+
+
+def test_run_pending_records_requested_and_returned_models(monkeypatch, tmp_path):
+    from experiments.orchestrator import runner
+    from experiments.orchestrator.providers import ProviderResult
+
+    prompt = tmp_path / "prompt.txt"
+    prompt.write_text("prompt")
+    recorded = []
+    provider = type("FakeProvider", (), {
+        "name": "anthropic-api", "model_id": "requested",
+        "complete": lambda self, prompt: ProviderResult("response", "returned-snapshot"),
+    })()
+    monkeypatch.setattr(runner, "all_pending", lambda provider: [("p0000", {"round": 1})])
+    monkeypatch.setattr(runner, "completed", lambda provider, pid: False)
+    monkeypatch.setattr(runner, "prompt_path", lambda pid: prompt)
+    monkeypatch.setattr(runner, "begin_request", lambda *args: None)
+    monkeypatch.setattr(runner, "record_response", lambda name, pid, text, meta: recorded.append(meta) or meta)
+    runner.run_pending(provider, BudgetGuard(dry_run=True))
+    assert recorded[0]["requested_model"] == "requested"
+    assert recorded[0]["returned_model"] == "returned-snapshot"
+    assert recorded[0]["model_id_exact_match"] is False
+
+
 def test_score_code_cleans_temporary_candidate(monkeypatch, tmp_path):
     code = "def unique_temporary_candidate(): return 1\n"
 

@@ -48,6 +48,30 @@ whole held-out set. New failures are held-out checks failing after correction th
 enter precision, recall or F1. Rates use Wilson intervals. Paired comparisons use a cluster bootstrap and an exact
 McNemar test with the mutant as the cluster.
 
+## Model provenance
+The configured API model IDs are `claude-sonnet-5-5`, `gpt-6.2-sol`, and `gemini-3.8-flash`.
+Pilot call logs record the requested model ID, the exact response model field, and a literal match flag. A missing
+response model leaves the flag null. A mismatch requires investigation because a provider may return a snapshot
+name for an alias; a match alone cannot prove the provider did not change the underlying model. Confirm model
+availability and pricing before live runs. The configured Gemini standard rates are valid through 2026-12-31;
+the simple cost estimate excludes provider-specific discounts, surcharges, and tiered pricing.
+
+## Pilot recovery and budget
+Pilot call and item records are appended to JSONL as work completes. `--resume` requires matching run metadata,
+rejects duplicate or incomplete records, replays recorded calls only after their budget reservations are settled,
+and refuses to repeat an unresolved request. Keep the output directory and shared budget ledger together when
+backing up a run. Reconcile any pending reservation against provider records before taking further action; a missing
+response does not prove that the request was free. Do not delete the ledger lock file while any runner is active.
+
+Live runs require `--yes-paid`, `--budget-usd`, and a positive `--reserve-usd` per request; use the same
+`--budget-dir` and ceiling for all processes sharing a budget. Reservations and recorded charges use configured
+token prices, not provider invoices. The ledger cannot enforce an actual provider spending cap when estimates,
+pricing tiers, provider retries, or unknown charges differ from those assumptions. Set a provider-side spending
+limit and verify current prices and billing tier. `--dry-run` uses a local stub, not a free-tier API request.
+For a live Gemini free-tier pilot, `--free-tier-confirmed --budget-usd 0 --reserve-usd 0` is an operator
+attestation, not a billing check; only use it after confirming that the API project is actually on the free tier.
+The recorded cost is then zero by assumption, not verified against a provider invoice.
+
 ## Natural error experiment
 experiments/natural_errors.py asks a model to write the solver from a specification, screens it, and marks
 modules that pass conventional tests but fail a verifier as candidates only.

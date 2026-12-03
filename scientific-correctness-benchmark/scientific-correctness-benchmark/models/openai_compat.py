@@ -22,7 +22,7 @@ class OpenAICompatAdapter(ModelAdapter):
         if self.cfg.get("temperature") is not None:
             kw["temperature"] = self.cfg["temperature"]
         if self.cfg.get("max_tokens"):
-            kw["max_tokens"] = self.cfg["max_tokens"]
+            kw[self.cfg.get("max_tokens_parameter", "max_tokens")] = self.cfg["max_tokens"]
         t0 = time.time()
         r = self.client.chat.completions.create(**kw)
         dt = time.time() - t0

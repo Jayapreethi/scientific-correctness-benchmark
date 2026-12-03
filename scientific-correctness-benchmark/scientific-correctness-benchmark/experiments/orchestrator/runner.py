@@ -43,12 +43,16 @@ def run_pending(provider, guard, pid_filter=None):
             interrupted.append({"pid": pid, "reason": f"provider interrupted: {exc}"})
             mark_interrupted(provider.name, pid, f"provider interrupted: {exc}")
             continue
+        requested_model = getattr(provider, "model_id", None)
         rec = record_response(provider.name, pid, result.text, {
             "round": meta.get("round"),
             "variant_id": meta.get("variant_id"),
             "condition": meta.get("condition"),
             "rep": meta.get("rep"),
+            "requested_model": requested_model,
             "returned_model": result.returned_model,
+            "model_id_exact_match": (requested_model == result.returned_model
+                                     if requested_model and result.returned_model else None),
             "latency_s": result.latency_s,
             "input_tokens": result.input_tokens,
             "output_tokens": result.output_tokens,

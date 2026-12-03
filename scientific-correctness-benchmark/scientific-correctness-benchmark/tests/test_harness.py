@@ -34,6 +34,22 @@ def test_condition_c_omits_mass_balance_and_front_speed_hints():
     assert "d/dt integral" in feedback and "2 sqrt(r D)" in feedback
 
 
+def test_call_preserves_and_flags_returned_model():
+    from evaluators.model_evaluator import call
+    from models.base import Completion, ModelAdapter
+
+    class FakeModel(ModelAdapter):
+        def complete(self, system, prompt):
+            return Completion("response", 1, 2, 0.0, "different-model-snapshot")
+
+    log = []
+    model = FakeModel({"model_id": "requested-model"})
+    call(model, "prompt", log, {})
+    assert log[0]["requested_model"] == "requested-model"
+    assert log[0]["returned_model"] == "different-model-snapshot"
+    assert log[0]["model_id_exact_match"] is False
+
+
 def test_wilson_and_mcnemar():
     p, lo, hi = wilson(5, 10)
     assert lo < 0.5 < hi and 0 < lo and hi < 1
