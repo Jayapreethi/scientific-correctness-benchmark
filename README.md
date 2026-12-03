@@ -1,5 +1,8 @@
 # Scientific Correctness Benchmark
 
+![Uploading Green Path to Trustworthy Computing.png…]()
+
+
 This repository is a research pilot for evaluating whether AI-generated scientific code is correct in more than the ordinary software sense. It asks whether a model can identify and repair errors that still produce code with the expected interface, shapes, and finite outputs.
 
 The pilot focuses on the one-dimensional Fisher-KPP equation,
