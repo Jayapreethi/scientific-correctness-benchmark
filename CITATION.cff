@@ -3,9 +3,11 @@ message: "If you use this benchmark, please cite this repository."
 title: "Scientific-Correctness-Benchmark: Fisher-KPP pilot"
 type: software
 version: "0.1.0"
-date-released: "2026-12-01"
+date-released: "2026-12-03"
 authors:
-  - name: "Scientific-Correctness-Benchmark contributors"
+  - given-names: "Jaya Preethi"
+    family-names: "Mohan"
+    affiliation: "University of North Dakota"
 license: MIT
 keywords:
   - scientific-code-evaluation

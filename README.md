@@ -12,7 +12,7 @@ and evaluates candidate solvers against numerical and physical checks. The bench
 
 ## Current status
 
-The benchmark and provider orchestration are implemented. The variants are synthetic test cases, not observed model failures. This is a small, single-equation pilot, not evidence about the general scientific ability of language models.
+This is the v0.1 pilot harness; no reportable model results are available yet. The initial manual run produced four parse-valid responses in total (B=1, C=2, D=0, S=1), with the other 72 responses failing to parse. Results collected under different protocols, prompts, or threshold sets must not be pooled as if they were from one experiment. The variants are synthetic test cases, not observed model failures.
 
 This repository publishes the mutation labels and verifier checks for transparency and reproducibility. It is therefore **not a blind benchmark**: evaluated models may have encountered the checks or labels during training or through prior access to this repository.
 
