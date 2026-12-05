@@ -1,8 +1,9 @@
 import json
+import math
 import subprocess
 import sys
 
-from mutations.generate import ROOT
+from mutations.generate import LABELS, ROOT
 
 
 def test_stub_dry_run_end_to_end(tmp_path):
@@ -11,7 +12,24 @@ def test_stub_dry_run_end_to_end(tmp_path):
                     "--reps", "1", "--limit", "3", "--out", str(out)], cwd=ROOT, check=True)
     assert (out / "calls.jsonl").exists() and (out / "items.jsonl").exists()
     subprocess.run([sys.executable, "-m", "experiments.analyze", str(out)], cwd=ROOT, check=True, capture_output=True)
-    assert json.loads((out / "summary.json").read_text())["note"].startswith("Dry run")
+    summary = json.loads((out / "summary.json").read_text())
+    assert summary["note"].startswith("Dry run")
+
+    # The dry run must reach the scoring path, not only the parse-failure path.
+    labels = json.loads(LABELS.read_text())
+    rows = [json.loads(line) for line in (out / "items.jsonl").read_text().splitlines()]
+    for cond in ("B", "C", "D", "S"):
+        valid = [r for r in rows if r["condition"] == cond and not r["parse_failed"]]
+        assert valid, f"condition {cond}: every stub response failed to parse"
+        metrics = summary["conditions"][cond]
+        n_inj = sum(labels[r["variant_id"]]["class"] == "injected" for r in valid)
+        n_ctl = sum(labels[r["variant_id"]]["class"] == "control" for r in valid)
+        # Finite exactly where the Wilson denominator is non-empty.
+        assert math.isfinite(metrics["detection_recall"][0]) == (n_inj > 0), cond
+        assert math.isfinite(metrics["false_positive_rate"][0]) == (n_ctl > 0), cond
+        assert math.isfinite(metrics["correction_success"][0]) == (n_inj > 0), cond
+    for metric in ("detection_recall", "false_positive_rate", "correction_success"):
+        assert any(math.isfinite(summary["conditions"][c][metric][0]) for c in "BCDS"), metric
 
 
 def test_paid_runs_are_refused_without_flag(tmp_path):
