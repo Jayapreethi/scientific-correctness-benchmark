@@ -92,6 +92,40 @@ def test_parser_validates_complete_schema():
     assert "invalid json schema" in parse_response(text)[2]
 
 
+def test_manual_score_distinguishes_missing_and_invalid_responses(tmp_path, monkeypatch):
+    from experiments import manual_score
+
+    manual = tmp_path / "manual"
+    responses = manual / "responses"
+    responses.mkdir(parents=True)
+    variants = tmp_path / "benchmarks" / "fisher_kpp" / "variants"
+    variants.mkdir(parents=True)
+    key = {name: {"variant_id": name, "condition": "B", "rep": 1, "round": 1}
+           for name in ("valid", "invalid", "missing")}
+    (manual / "key.json").write_text(json.dumps(key))
+    (tmp_path / "labels.json").write_text(json.dumps({name: {"class": "injected"} for name in key}))
+    (variants / "manifest.json").write_text(json.dumps([
+        {"variant_id": name, "path": "base.py"} for name in key
+    ]))
+    (tmp_path / "base.py").write_text("pass")
+    (responses / "valid.txt").write_text(
+        '```json\n{"has_error": true, "category": "incorrect_sign", "location": "x", '
+        '"consequence": "y", "confidence": 0.5}\n```\n```python\npass\n```'
+    )
+    (responses / "invalid.txt").write_text("invalid")
+    monkeypatch.setattr(manual_score, "ROOT", tmp_path)
+    monkeypatch.setattr(manual_score, "M", manual)
+    monkeypatch.setattr(manual_score, "LABELS", tmp_path / "labels.json")
+    monkeypatch.setattr(manual_score, "score_code", lambda code: {"heldout_pass": True, "heldout_failed": []})
+
+    manual_score.main()
+
+    summary = json.loads((tmp_path / "results" / "manual" / "summary.json").read_text())
+    assert summary["B"]["n_valid"] == 1
+    assert summary["B"]["parse_failures"] == 1
+    assert summary["B"]["missing_responses"] == 1
+
+
 def test_docker_runner_fails_closed(monkeypatch, tmp_path):
     from verification.runner import run_candidate
     candidate = tmp_path / "candidate.py"

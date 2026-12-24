@@ -125,6 +125,7 @@ def test_score_provider_excludes_near_misses_and_controls_from_repair(tmp_path, 
         "control": {"class": "control", "category": "none"},
         "near_miss": {"class": "near_miss", "category": "none"},
         "parse_failure": {"class": "injected", "category": "bad"},
+        "missing_response": {"class": "injected", "category": "bad"},
     }
     key = {name: {"variant_id": name, "condition": "B", "rep": 1, "round": 1} for name in labels}
     (tmp_path / "manual" / "key.json").write_text(json.dumps(key))
@@ -139,6 +140,7 @@ def test_score_provider_excludes_near_misses_and_controls_from_repair(tmp_path, 
         "control": ({"has_error": True, "category": "bad"}, "pass", None, {"strict_format": True}),
         "near_miss": ({"has_error": True, "category": "bad"}, "pass", None, {"strict_format": False}),
         "parse_failure": (None, None, "parse error", {"strict_format": False}),
+        "missing_response": (None, None, "missing response", {"strict_format": False}),
     }
 
     def fake_score(code):
@@ -159,11 +161,12 @@ def test_score_provider_excludes_near_misses_and_controls_from_repair(tmp_path, 
 
     summary = scoring.score_provider("test")
     assert summary["by_condition"]["B"] == {
-        "n_items": 5,
+        "n_items": 6,
         "n_valid": 4,
         "n_primary_valid": 3,
         "n_near_miss_excluded": 1,
         "parse_failures": 1,
+        "missing_responses": 1,
         "detection_accuracy": 1 / 3,
         "classification_accuracy": 1 / 3,
         "false_positive_rate_controls": 1.0,

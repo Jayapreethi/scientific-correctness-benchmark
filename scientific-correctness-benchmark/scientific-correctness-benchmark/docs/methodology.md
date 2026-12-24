@@ -21,6 +21,26 @@ condition contract use an absolute 1e-6). Thresholds were derived from the refer
 Consequence: tolerances reflect this scheme at this resolution. A valid but coarser discretization can fail the
 oracle comparison, so flags on naturally generated code need manual adjudication.
 
+## Alternative-solver validation
+The internally maintained CN/RK4 control uses Strang splitting, Crank-Nicolson diffusion, and RK4 reaction.
+It is a calibration control, not an additional evaluation item or an externally authored independent solver.
+On 2026-12-24, in the Docker candidate sandbox, it passed all feedback and held-out checks with the original
+`configs/thresholds.json`. At T=10, L=60, D=r=1, its final-state RMS differences from the spectral oracle at
+nx=60, 120, and 240 were approximately 0.006982, 0.001811, and 0.000454; observed grid-refinement orders were
+1.95 and 2.00. Analytic heat and logistic checks and a sandboxed convergence regression are in
+`tests/test_scientific_core.py`. These checks support this one implementation; they do not prove correctness or
+establish general false-positive rates. Thresholds and existing evaluation results were not changed.
+
+The 19 stored variants were also rerun in the sandbox on 2026-12-24, with the same failing-check lists as the
+stored validation: the held-out set flagged 12/12 injected variants and 0/4 clean controls, while the feedback
+set flagged 9/12 injected variants and 0/4 controls. All three near misses failed a held-out check. These counts
+describe only this synthetic catalog; they do not estimate general false-positive or false-negative rates.
+Two near misses deliberately alter the grid spacing or diffusion coefficient and failed the heat-mode check;
+whether their errors are acceptable depends on the specified tolerance. The CFL 0.49 near miss failed the
+reference-calibrated stability probe: its final deviation divided by 1e-6 was approximately 0.00482, below 1
+but above the acceptance threshold of approximately 0.0000401. This observed damping at one configuration is
+not a general stability proof, and a threshold failure alone is not an expert-adjudicated false positive.
+
 ## Verifier sets (disjoint)
 Feedback set, shown to the model in condition D: invariant region, PDE residual, boundary flux, mass balance.
 Held-out scoring set, never shown: initial condition contract, spectral oracle agreement, exact heat mode,

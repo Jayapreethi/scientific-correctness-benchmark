@@ -9,9 +9,11 @@ from evaluators.conventional_tests import run_conventional
 from mutations.generate import ROOT, LABELS
 from verification import checks as C
 from verification.oracle import oracle_solve
+from verification.runner import run_candidate
 
 REF = ROOT / "benchmarks/fisher_kpp/reference_solver.py"
 VAR = ROOT / "benchmarks/fisher_kpp/variants"
+CN_RK4 = ROOT / "benchmarks/fisher_kpp/cn_rk4_control.py"
 
 
 def test_cn_rk4_control_matches_analytic_heat_and_logistic():
@@ -24,6 +26,23 @@ def test_cn_rk4_control_matches_analytic_heat_and_logistic():
     _, _, logistic = cn_rk4_control.solve(1.0, 1.0, L, nx, duration, u0=np.full(nx + 1, 0.3))
     exact_logistic = 1.0 / (1.0 + (1.0 / 0.3 - 1.0) * np.exp(-duration))
     assert np.max(np.abs(logistic[-1] - exact_logistic)) < 1e-8
+
+
+def test_cn_rk4_sandbox_converges_toward_spectral_oracle():
+    errors = []
+    for nx in (60, 120, 240):
+        result = run_candidate(CN_RK4, dict(D=1.0, r=1.0, L=60.0, nx=nx, T=10.0))
+        assert result.ok, result.error
+        oracle = oracle_solve(1.0, 1.0, 60.0, nx, result.t[[0, -1]])
+        errors.append(float(np.sqrt(np.mean((result.U[-1] - oracle[-1]) ** 2))))
+    orders = [np.log2(errors[index] / errors[index + 1]) for index in range(2)]
+    assert min(orders) > 1.7, (errors, orders)
+
+
+def test_cn_rk4_passes_baseline_verifier():
+    thresholds = json.loads((ROOT / "configs/thresholds.json").read_text())
+    results = [check(CN_RK4, thresholds) for check in C.FEEDBACK + C.HELDOUT]
+    assert all(result["passed"] for result in results), [result for result in results if not result["passed"]]
 
 
 def test_oracle_matches_analytic_heat_and_logistic():

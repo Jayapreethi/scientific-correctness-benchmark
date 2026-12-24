@@ -98,7 +98,8 @@ def score_provider(provider: str, prompt_ids: set[str] | None = None):
             "class": expected_class,
             "condition": condition,
             "rep": rep,
-            "parse_failed": bool(e1),
+            "response_missing": e1 == "missing response",
+            "parse_failed": bool(e1) and e1 != "missing response",
             "strict_format": bool(m1.get("strict_format")),
             "semantic_extracted": bool(m1.get("semantic_extracted")),
             "format_provenance": m1.get("format_provenance", ""),
@@ -133,7 +134,7 @@ def score_provider(provider: str, prompt_ids: set[str] | None = None):
     summary = {"provider": provider, "n_items": len(rows), "by_condition": {}}
     for condition in "BCDS":
         subset = [r for r in rows if r["condition"] == condition]
-        all_valid = [r for r in subset if not r["parse_failed"]]
+        all_valid = [r for r in subset if not r["response_missing"] and not r["parse_failed"]]
         valid = [r for r in all_valid if r["class"] in ("injected", "control")]
         injected = [r for r in valid if r["class"] == "injected"]
         controls = [r for r in valid if r["class"] == "control"]
@@ -148,6 +149,7 @@ def score_provider(provider: str, prompt_ids: set[str] | None = None):
             "n_primary_valid": len(valid),
             "n_near_miss_excluded": len(all_valid) - len(valid),
             "parse_failures": sum(r["parse_failed"] for r in subset),
+            "missing_responses": sum(r["response_missing"] for r in subset),
             "detection_accuracy": rate(sum(r["detection_correct"] is True for r in valid), len(valid)),
             "classification_accuracy": rate(sum(r["classification_correct"] is True for r in valid), len(valid)),
             "false_positive_rate_controls": rate(sum(r["has_error"] is True for r in controls), len(controls)),

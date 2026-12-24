@@ -37,7 +37,8 @@ def main():
             if not e2:
                 final = c2
         base = score_code(code0[vid])
-        row = dict(variant_id=vid, class_=labels[vid]["class"], condition=cond, rep=rep, parse_failed=bool(e1),
+        row = dict(variant_id=vid, class_=labels[vid]["class"], condition=cond, rep=rep,
+                   response_missing=e1 == "missing response", parse_failed=bool(e1) and e1 != "missing response",
                    strict_format=m1["strict_format"] if m1 else False,
                    semantic_extracted=m1["semantic_extracted"] if m1 else False,
                    format_provenance=m1.get("format_provenance", "") if m1 else "",
@@ -55,10 +56,11 @@ def main():
         w.writeheader(); w.writerows(rows)
     summ = {}
     for cond in "BCDS":
-        R = [r for r in rows if r["condition"] == cond and not r["parse_failed"]]
+        R = [r for r in rows if r["condition"] == cond and not r["response_missing"] and not r["parse_failed"]]
         inj = [r for r in R if r["class_"] == "injected"]
         ctl = [r for r in R if r["class_"] == "control"]
         summ[cond] = dict(n_valid=len(R), parse_failures=sum(1 for r in rows if r["condition"] == cond and r["parse_failed"]),
+                      missing_responses=sum(1 for r in rows if r["condition"] == cond and r["response_missing"]),
                           detection_recall=wilson(sum(1 for r in inj if r["has_error"]), len(inj)),
                           false_positive_rate=wilson(sum(1 for r in ctl if r["has_error"]), len(ctl)),
                           correction_success=wilson(sum(1 for r in inj if r["heldout_pass_after"] is True), len(inj)))
