@@ -1,0 +1,6 @@
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir numpy==2.1.3 scikit-learn==1.6.1 tensorflow-cpu==2.19.1 autokeras==3.0.0
+ENV CUDA_VISIBLE_DEVICES=-1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 TF_NUM_INTEROP_THREADS=1 TF_NUM_INTRAOP_THREADS=1 KERAS_BACKEND=tensorflow TF_CPP_MIN_LOG_LEVEL=2
+WORKDIR /work
+USER 10001:10001

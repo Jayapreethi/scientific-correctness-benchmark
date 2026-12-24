@@ -1,0 +1,6 @@
+FROM scientific-correctness-benchmark:audit-candidate
+
+USER root
+RUN pip install --no-cache-dir scipy==1.18.1
+ENV OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+USER 10001:10001

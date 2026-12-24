@@ -24,6 +24,11 @@ No model has been evaluated yet and no results are claimed.
 Add GPT, Gemini (compat endpoint), Nemotron, Qwen by adding entries with adapter openai_compat.
 See docs/methodology.md and docs/limitations.md.
 
+## Computational library evaluation
+
+For the separate NumPy and SciPy solver comparison, see [library evaluation](docs/library_evaluation.md).
+JAX, PETSc, and PhysicsNeMo are planned but not yet implemented or evaluated.
+
 ## Provider-independent experiment orchestration
 
 The orchestration branch keeps manual Claude, Anthropic API, Copilot CLI, and mock results in separate provider directories under `results/orchestration/<provider>/`. Existing manual responses remain under `manual/responses/` and are never overwritten by automated providers.

@@ -1,0 +1,7 @@
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir torch==2.13.0 torchvision==0.28.0 --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir numpy==2.3.5 'torch==2.13.0+cpu' 'torchvision==0.28.0+cpu' nvidia-physicsnemo==2.3.0
+ENV CUDA_VISIBLE_DEVICES=-1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 HOME=/tmp XDG_CACHE_HOME=/tmp/.cache
+WORKDIR /work
+USER 10001:10001
