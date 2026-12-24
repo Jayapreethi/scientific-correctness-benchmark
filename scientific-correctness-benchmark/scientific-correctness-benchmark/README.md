@@ -3,7 +3,7 @@
 Beyond Software Correctness: Constraint-Aware Verification of AI-Generated Scientific Code.
 A model agnostic pilot on the Fisher-KPP equation. The scientific verification layer (verification/) imports no
 model code. Models are selected only through configs/models.yaml. Status: pilot implemented and locally validated.
-No model has been evaluated yet and no results are claimed.
+No reportable model results are claimed.
 
 ## Quick start
     pip install -e ".[dev]"
@@ -23,6 +23,28 @@ No model has been evaluated yet and no results are claimed.
 
 Add GPT, Gemini (compat endpoint), Nemotron, Qwen by adding entries with adapter openai_compat.
 See docs/methodology.md and docs/limitations.md.
+
+## Local Qwen and Llama
+
+The `qwen_local` configuration targets Ollama at `http://127.0.0.1:11434/v1` using
+`qwen2.5-coder:7b`. Install Ollama separately, start its local server, and download the model with
+`ollama pull qwen2.5-coder:7b`. The `llama_local` entry is a template for an independently started
+OpenAI-compatible server at port 8000; verify its model ID, access terms, and hardware requirements.
+Install the OpenAI client with `python -m pip install -e ".[openai]"`. The adapter requires an API-key
+environment variable even for a local Ollama server; a placeholder is sufficient for that endpoint.
+
+For example, from this project directory in PowerShell, with the Docker sandbox available:
+
+    $env:LOCAL_API_KEY = 'ollama-local-placeholder'
+    python -m experiments.run_pilot --model qwen_local --reps 1 --max-attempts 1 --limit 3 --yes-paid --budget-usd 0.01 --reserve-usd 0.01 --out results/qwen-local-smoke
+    python -m experiments.analyze results/qwen-local-smoke
+
+The runner requires the live-run approval and positive ledger arguments for every non-stub model, even
+on localhost. The zero configured token prices are an assumption for self-hosting, not a billing check or
+a measure of compute cost; do not reuse them for paid services. Verify the endpoint and pricing before
+running. Use a new output directory, record the exact model and quantization, and treat this small run as
+a smoke test, not a model comparison. `--max-attempts 1` is not the default feedback protocol; parse
+failures can still trigger a retry. The parser requires the prescribed JSON and Python fenced blocks.
 
 ## Provider-independent experiment orchestration
 
