@@ -26,8 +26,10 @@ See docs/methodology.md and docs/limitations.md.
 
 ## Computational library evaluation
 
-For the separate NumPy and SciPy solver comparison, see [library evaluation](docs/library_evaluation.md).
-JAX, PETSc, and PhysicsNeMo are planned but not yet implemented or evaluated.
+The exploratory [library evaluation](docs/library_evaluation.md) includes NumPy and SciPy PDE solvers,
+plus uniform and spatial Fisher-KPP ML experiments using JAX, PyTorch, and PhysicsNeMo. These are
+implementation-level experiments, not a general library ranking. PETSc and full JAX/PhysicsNeMo spatial
+solver integrations remain unimplemented. Results are local exploratory runs, not headline benchmark claims.
 
 ## Provider-independent experiment orchestration
 

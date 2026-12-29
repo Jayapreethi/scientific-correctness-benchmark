@@ -155,6 +155,64 @@ held-out RMS error in each pair. The small fixed dataset, single loss weight, sh
 cannot establish general benefits, statistical significance, a library ranking, or PDE validity. The 15
 local JSON reports are in `results/ml-stack-provenance-20261224/`; they are not published benchmark results.
 
+## Spatial Fisher-KPP exploration
+
+`experiments/spatial_ml.py` extends the matched network to a nonuniform spatial trajectory. The problem is
+`u_t = 0.5 u_xx + u(1-u)` on `[0, 10]` with no-flux boundaries, `T=2`, and initial condition
+`0.4 + 0.2 cos(pi x / 10)`. The existing spectral oracle generates values on 81 spatial nodes and 41 time
+points. A fixed seed selects 256 of 3,321 grid points for supervised training; the other 3,065 points are
+held out from the supervised loss. This is interpolation on one trajectory, not generalization to unseen
+initial profiles, parameters, meshes, or times outside the sampled grid. The split is random across one
+trajectory, not an independently generated test trajectory.
+
+JAX float32/float64, PyTorch, and the two PhysicsNeMo modes use the same tanh network, per-seed initial
+weights, 300 full-batch Adam updates, and deterministic coordinate scaling. PhysicsNeMo's additional custom
+PyTorch-autograd loss uses the PDE residual at the 256 supervised coordinates and the no-flux derivative at
+both boundaries at all 41 grid times, each with weight 1. Boundary coordinates may coincide with held-out
+locations, but their oracle solution values are not used in that penalty. The data-only mode has neither
+constraint penalty. This is not a PhysicsNeMo built-in PDE solver. The CPU container images and versions are
+the same as in the matched numerical-stack experiment. Training differences between JAX and PyTorch Adam
+implementations and different image dependencies limit claims of exact numerical equivalence.
+
+Held-out solution errors exclude supervised points. The finite-difference PDE residual, no-flux boundary
+gradient, mass-balance defect, initial-condition error, and bound violations are measured across the full
+grid and can include training or collocation points; they are not independent held-out physics tests. No
+threshold was calibrated for this experiment, and these checks are not the ten frozen solver checks.
+
+For three seeds, the PhysicsNeMo data-only and PDE-plus-boundary penalty runs yielded:
+
+| Seed | Data RMS | Physics RMS | Data PDE residual RMS | Physics PDE residual RMS | Data boundary max | Physics boundary max |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 41 | 0.01530 | 0.01979 | 0.02337 | 0.01382 | 0.05272 | 0.04683 |
+| 42 | 0.01676 | 0.02003 | 0.02233 | 0.02108 | 0.05599 | 0.04373 |
+| 43 | 0.01620 | 0.01671 | 0.01985 | 0.01076 | 0.05550 | 0.04578 |
+
+The penalty also reduced the measured maximum mass-balance defect per unit length in each pair
+(0.04956 to 0.02393, 0.03959 to 0.01403, and 0.03991 to 0.01383). No grid predictions were outside
+`[0, 1]` in any of the 15 spatial runs. The oracle itself has a nonzero finite-grid residual of about
+0.000034 and maximum boundary gradient of about 0.0000036 under these diagnostics. On the same held-out
+points, the training-mean and unchanged-initial-profile baselines have RMS errors 0.17809 and 0.25192.
+The maximum prediction difference between JAX float32 and float64 was 4.2e-7 across the three seeds;
+the maximum difference between JAX float32 and PyTorch float32 was 4.8e-7.
+
+These are exploratory observations about a small, single-trajectory experiment, not evidence that a library
+or model is generally correct, a library ranking, or a statistical comparison. Physics penalties can improve
+some measured constraints while worsening interpolation accuracy. No GPU run was performed.
+
+To reproduce, build the two CPU images as above. From the project directory, create a **new** results
+directory and dataset (the command refuses to overwrite an existing file):
+
+```powershell
+python -m experiments.spatial_ml dataset --output results/spatial-new/dataset.json
+docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 256 --cpus 2 --memory 3g --tmpfs /tmp:rw,nosuid,size=512m --mount "type=bind,src=$PWD/experiments,dst=/work/experiments,readonly" --mount "type=bind,src=$PWD/results/spatial-new,dst=/results" scientific-correctness-benchmark:physicsnemo-cpu python -m experiments.spatial_ml physicsnemo_physics --seed 41 --dataset /results/dataset.json --output /results/physicsnemo_physics-41.json
+```
+
+Create the `results/spatial-new` directory before generating the dataset. Use `physicsnemo_data` with
+the same image or `jax32`, `jax64`, and `torch` with the `ml-stacks-cpu` image. Seed values 41-43 were
+used above. Reports and the shared dataset are local under `results/spatial-ml-review-20261224/`; each
+report includes the dataset hash, source hashes, initial-weight hash, version, settings, and raw grid outputs.
+The dataset is produced by the host SciPy spectral oracle, not the candidate container.
+
 ## Conventional-test follow-up
 
 An earlier combined run failed `test_all_variants_pass_conventional_tests` without identifying the variant.
